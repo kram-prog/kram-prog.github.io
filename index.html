@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>REconnect energy</title>
+  <link rel="icon" href="re-logo.png" />
+  <style>
+    :root {
+      --bg: #080b19;
+      --card: #0d1225;
+      --line: rgba(139, 78, 235, 0.35);
+      --purple: #8348e8;
+      --lime: #d9fe51;
+      --text: #f2f3f8;
+      --text-2: #9aa0b8;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; min-height: 100%; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    }
+    .wrap {
+      max-width: 1100px;
+      min-height: 100vh;
+      margin: 0 auto;
+      padding: 2.5rem 1.25rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 1.75rem;
+    }
+    .banner {
+      display: block;
+      width: 100%;
+      height: auto;
+      border-radius: 18px;
+      border: 1px solid rgba(120, 140, 255, 0.18);
+    }
+    .group-title {
+      margin: 0 0 .9rem;
+      font-size: 1.5rem;
+      font-weight: 600;
+      letter-spacing: .01em;
+      padding-bottom: .75rem;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .cards { display: grid; gap: 14px; }
+
+    .entry {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      padding: 1.1rem 1.5rem;
+      background: var(--card);
+      color: inherit;
+      text-decoration: none;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-left: 3px solid var(--purple);
+      border-radius: 16px;
+      transition: border-color .15s ease;
+    }
+    .entry:hover { border-color: var(--line); border-left-color: var(--purple); }
+    .entry:focus-visible { outline: 2px solid var(--lime); outline-offset: 3px; }
+    .entry.soon { cursor: default; border-left-color: rgba(139, 78, 235, 0.45); }
+    .entry.soon:hover { border-color: rgba(255, 255, 255, 0.08); border-left-color: rgba(139, 78, 235, 0.45); }
+
+    .logo, .tile {
+      flex: none;
+      width: 52px;
+      height: 52px;
+      border-radius: 12px;
+      display: block;
+    }
+    .tile {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(131, 72, 232, 0.16);
+      color: #b896ff;
+    }
+    .entry-text { flex: 1; display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+    .entry-title { font-size: 1.2rem; font-weight: 600; letter-spacing: .01em; }
+    .entry-sub {
+      font-size: .8rem;
+      color: var(--text-2);
+      font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    }
+    .go {
+      flex: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: .6rem 1.1rem;
+      border-radius: 999px;
+      background: var(--purple);
+      color: #fff;
+      font-size: .95rem;
+      font-weight: 500;
+    }
+    .entry:hover .go { background: #9560f0; }
+    .go svg { color: var(--lime); }
+    .badge {
+      flex: none;
+      padding: .45rem .9rem;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: var(--text-2);
+      font-size: .8rem;
+      font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    }
+    @media (max-width: 560px) {
+      .entry { flex-wrap: wrap; }
+      .go, .badge { width: 100%; justify-content: center; text-align: center; }
+    }
+
+    .entry.cfg [hidden] { display: none !important; }
+    .entry.cfg { cursor: default; }
+    .entry.cfg.linked { cursor: pointer; }
+    .gear {
+      flex: none; width: 36px; height: 36px; display: inline-flex; align-items: center; justify-content: center;
+      border-radius: 10px; border: 1px solid rgba(255,255,255,.12); background: transparent;
+      color: var(--text-2); cursor: pointer;
+    }
+    .gear:hover { color: var(--text); border-color: var(--line); }
+    .setlink { cursor: pointer; border-color: rgba(139,78,235,.5); color: #c9b2ff; }
+    .setlink:hover { background: rgba(131,72,232,.18); }
+    dialog.dlg {
+      width: min(460px, calc(100vw - 2rem)); padding: 1.4rem; border-radius: 16px;
+      background: var(--card); color: var(--text); border: 1px solid var(--line);
+    }
+    dialog.dlg::backdrop { background: rgba(4, 6, 14, .72); }
+    .dlg h2 { margin: 0 0 .4rem; font-size: 1.1rem; font-weight: 600; }
+    .dlg p { margin: 0 0 1rem; color: var(--text-2); font-size: .8rem; line-height: 1.5; }
+    .dlg input {
+      width: 100%; padding: .7rem .85rem; border-radius: 10px; border: 1px solid rgba(255,255,255,.14);
+      background: #080b19; color: var(--text); font: inherit; font-size: .9rem;
+    }
+    .dlg input:focus { outline: 2px solid var(--purple); outline-offset: 1px; }
+    .dlg .err { color: #ff6b8a; font-size: .78rem; min-height: 1.1em; margin: .45rem 0 0; }
+    .dlg .row { display: flex; gap: 10px; justify-content: flex-end; margin-top: 1rem; flex-wrap: wrap; }
+    .dlg button {
+      padding: .55rem 1rem; border-radius: 999px; border: 1px solid rgba(255,255,255,.14);
+      background: transparent; color: var(--text); font: inherit; font-size: .85rem; cursor: pointer;
+    }
+    .dlg button.primary { background: var(--purple); border-color: var(--purple); color: #fff; }
+    .dlg button.danger { color: #ff6b8a; margin-right: auto; }
+    @media (max-width: 560px) { .gear { margin-left: auto; } }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <img class="banner" src="reconnect-banner.png" alt="REconnect energy" />
+
+    <section>
+      <h1 class="group-title">F&amp;S - Operations</h1>
+
+      <div class="cards">
+        <!-- 1. Grid Capacity Monitor -->
+        <a class="entry" href="https://kram-prog.github.io/GRIDCONNECT_DASHBOARD/">
+          <img class="logo" src="re-logo.png" alt="" />
+          <span class="entry-text">
+            <span class="entry-title">Grid Capacity Monitor</span>
+            <span class="entry-sub">State-wise MW and substation count</span>
+          </span>
+          <span class="go">
+            Open
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                 stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M5 12h14M13 6l6 6-6 6" />
+            </svg>
+          </span>
+        </a>
+
+        <!-- 2. Scheduling Operations -->
+        <a class="entry" href="scheduling.html">
+          <span class="tile" aria-hidden="true">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                 stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="4" width="18" height="17" rx="2" />
+              <path d="M16 2v4M8 2v4M3 10h18" />
+              <circle cx="12" cy="15.5" r="3" />
+              <path d="M12 14v1.6l1 .6" />
+            </svg>
+          </span>
+          <span class="entry-text">
+            <span class="entry-title">Scheduling Operations</span>
+            <span class="entry-sub">Scheduling accuracy % · FY 26 vs FY 27</span>
+          </span>
+          <span class="go">
+            Open
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                 stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M5 12h14M13 6l6 6-6 6" />
+            </svg>
+          </span>
+        </a>
+
+        <!-- System Operations: link is set by the viewer on this page and stored only in this browser -->
+        <div class="entry cfg" data-key="sys" tabindex="0" role="link">
+          <span class="tile" aria-hidden="true">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                 stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="4" y="4" width="16" height="16" rx="2" />
+              <rect x="9" y="9" width="6" height="6" />
+              <path d="M9 2v2M15 2v2M9 20v2M15 20v2M2 9h2M2 15h2M20 9h2M20 15h2" />
+            </svg>
+          </span>
+          <span class="entry-text">
+            <span class="entry-title">System Operations</span>
+            <span class="entry-sub">F&amp;S system operations</span>
+          </span>
+          <span class="go" hidden>
+            Open
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                 stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M5 12h14M13 6l6 6-6 6" />
+            </svg>
+          </span>
+          <span class="badge setlink">Set link</span>
+          <button class="gear" type="button" aria-label="Edit link for System Operations" title="Edit link">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                 stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 20h9" /><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z" />
+            </svg>
+          </button>
+        </div>
+
+        <!-- DSM Performance & Market Benchmark -->
+        <a class="entry" href="dsm.html">
+          <span class="tile" aria-hidden="true">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                 stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 21h18" />
+              <rect x="5" y="12" width="3.5" height="7" rx="1" />
+              <rect x="10.25" y="7" width="3.5" height="12" rx="1" />
+              <rect x="15.5" y="10" width="3.5" height="9" rx="1" />
+              <path d="M3 6.5h18" stroke-dasharray="2.5 2.5" />
+            </svg>
+          </span>
+          <span class="entry-text">
+            <span class="entry-title">DSM Performance &amp; Market Benchmark</span>
+            <span class="entry-sub">DSM/MW · RES entity (AP Wind) · FY 23–25</span>
+          </span>
+          <span class="go">
+            Open
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                 stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M5 12h14M13 6l6 6-6 6" />
+            </svg>
+          </span>
+        </a>
+      </div>
+    </section>
+  </main>
+
+  <dialog class="dlg" id="dlg">
+    <form method="dialog" id="dlgForm" onsubmit="return false">
+      <h2 id="dlgTitle">Set link</h2>
+      <p>Paste the page address for this card. It is saved only in this browser on this device. It is not stored on GitHub or sent anywhere online.</p>
+      <input id="dlgUrl" type="url" inputmode="url" placeholder="https://" autocomplete="off" />
+      <div class="err" id="dlgErr"></div>
+      <div class="row">
+        <button type="button" class="danger" id="dlgClear">Remove link</button>
+        <button type="button" id="dlgCancel">Cancel</button>
+        <button type="submit" class="primary" id="dlgSave">Save</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script>
+    document.querySelectorAll('.entry.soon').forEach(function (el) {
+      el.addEventListener('click', function (e) { e.preventDefault(); });
+    });
+  </script>
+
+  <script>
+  (function () {
+    var KEY = 'reconnect.links.v1';
+    var dlg = document.getElementById('dlg'), input = document.getElementById('dlgUrl'),
+        err = document.getElementById('dlgErr'), title = document.getElementById('dlgTitle');
+    var current = null;
+
+    function read() { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } }
+    function write(o) { try { localStorage.setItem(KEY, JSON.stringify(o)); return true; } catch (e) { return false; } }
+    function clean(v) {
+      try { var u = new URL(v.trim()); return (u.protocol === 'https:' || u.protocol === 'http:') ? u.href : null; }
+      catch (e) { return null; }
+    }
+    function paint() {
+      var links = read();
+      document.querySelectorAll('.entry.cfg').forEach(function (card) {
+        var has = !!links[card.dataset.key];
+        card.classList.toggle('linked', has);
+        card.querySelector('.go').hidden = !has;
+        card.querySelector('.setlink').hidden = has;
+      });
+    }
+    function openDlg(card) {
+      current = card;
+      title.textContent = card.querySelector('.entry-title').textContent;
+      input.value = read()[card.dataset.key] || '';
+      err.textContent = '';
+      dlg.showModal();
+      input.focus();
+    }
+    document.querySelectorAll('.entry.cfg').forEach(function (card) {
+      function go() {
+        var url = read()[card.dataset.key];
+        if (url) { window.location.href = url; } else { openDlg(card); }
+      }
+      card.addEventListener('click', function (e) {
+        if (e.target.closest('.gear') || e.target.closest('.setlink')) { openDlg(card); return; }
+        go();
+      });
+      card.addEventListener('keydown', function (e) {
+        if ((e.key === 'Enter' || e.key === ' ') && e.target === card) { e.preventDefault(); go(); }
+      });
+    });
+    document.getElementById('dlgForm').addEventListener('submit', function () {
+      var v = clean(input.value);
+      if (!v) { err.textContent = 'Enter a full link starting with https://'; return; }
+      var o = read(); o[current.dataset.key] = v;
+      if (!write(o)) { err.textContent = 'This browser blocked saving. Check private mode or site settings.'; return; }
+      dlg.close(); paint();
+    });
+    document.getElementById('dlgClear').addEventListener('click', function () {
+      var o = read(); delete o[current.dataset.key]; write(o); dlg.close(); paint();
+    });
+    document.getElementById('dlgCancel').addEventListener('click', function () { dlg.close(); });
+    dlg.addEventListener('click', function (e) { if (e.target === dlg) dlg.close(); });
+    paint();
+  })();
+  </script>
+</body>
+</html>
