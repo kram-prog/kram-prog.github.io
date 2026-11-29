@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Scheduling Operations · REconnect energy</title>
+<link rel="icon" href="re-logo.png" />
+<style>
+:root{--bg:#080b19;--card:#0d1225;--line:rgba(255,255,255,.08);--purple:#8348e8;--lime:#d9fe51;--bad:#ff6b8a;--text:#f2f3f8;--text-2:#9aa0b8}
+*{box-sizing:border-box}html,body{margin:0}
+body{background:var(--bg);color:var(--text);font-family:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.mono{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+.wrap{max-width:1100px;margin:0 auto;padding:1.5rem 1.25rem 3rem}
+.back{color:var(--text-2);text-decoration:none;font-size:.85rem}.back:hover{color:var(--text)}
+.head{display:flex;align-items:center;gap:16px;margin:1rem 0;padding-bottom:1.25rem;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.tile{width:56px;height:56px;border-radius:14px;background:rgba(131,72,232,.16);color:#b896ff;display:flex;align-items:center;justify-content:center;flex:none}
+.head h1{margin:0;font-size:1.7rem;font-weight:600}.head p{margin:2px 0 0;color:var(--text-2);font-size:.9rem}
+.sync{margin-left:auto;display:flex;flex-direction:column;align-items:flex-end;gap:4px;font-size:.75rem;color:var(--text-2)}.sync a{color:var(--text-2)}.sync a:hover{color:var(--text)}.live{padding:.3rem .8rem;border:1px solid rgba(217,254,81,.35);border-radius:999px;color:var(--lime)}.live.off{color:var(--bad);border-color:rgba(255,107,138,.4)}
+.tag{margin-left:auto;font-size:.75rem;padding:.35rem .8rem;border:1px solid rgba(217,254,81,.35);border-radius:999px;color:var(--lime)}
+.tabs,.ctrl{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:1rem 0}
+.tab,.pill{padding:.6rem 1.1rem;border-radius:12px;border:1px solid var(--line);background:transparent;color:var(--text-2);font:inherit;font-size:.9rem;cursor:pointer}
+.tab.on,.pill.on{background:var(--purple);border-color:var(--purple);color:#fff}
+.tab.off{opacity:.5;cursor:default}
+.pill{border-radius:999px;padding:.4rem .9rem;font-size:.85rem}
+.sw{margin-left:auto;display:flex;align-items:center;gap:8px;color:var(--text-2);font-size:.8rem;cursor:pointer;user-select:none}
+.sw i{width:38px;height:20px;border-radius:99px;background:#1b2140;position:relative;transition:.15s}
+.sw i:after{content:"";position:absolute;top:3px;left:3px;width:14px;height:14px;border-radius:50%;background:#8b8fb0;transition:.15s}
+.sw.on i{background:var(--purple)}.sw.on i:after{left:21px;background:#fff}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+.kpi{background:var(--card);border:1px solid var(--line);border-left:3px solid var(--purple);border-radius:16px;padding:1rem 1.2rem}
+.kpi small{display:block;color:var(--text-2);font-size:.72rem;letter-spacing:.08em;text-transform:uppercase}
+.kpi b{display:block;font-size:1.9rem;font-weight:600;margin:.35rem 0 .15rem}.kpi b span{font-size:.9rem;color:var(--text-2);font-weight:400}
+.kpi em{font-style:normal;font-size:.78rem;color:var(--text-2)}.good{color:var(--lime)!important}.warn{color:var(--bad)!important}
+.grid{display:grid;grid-template-columns:2fr 1fr;gap:14px;margin-top:14px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:1.1rem 1.2rem;min-width:0}
+.panel h2{margin:0 0 .2rem;font-size:1rem;font-weight:600}.panel h2 span{color:var(--text-2);font-size:.8rem;font-weight:400;margin-left:6px}
+.legend{display:flex;gap:16px;font-size:.8rem;color:var(--text-2);margin:.5rem 0}.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px}
+.full{grid-column:1/-1}svg{width:100%;height:auto;display:block;overflow:visible}
+svg text{fill:#8b90ab;font-size:11px;font-family:ui-monospace,Menlo,monospace}svg .v{fill:#f2f3f8;font-size:10px}
+.hl{list-style:none;margin:.6rem 0 0;padding:0;display:flex;flex-direction:column;gap:12px}
+.hl li{padding:.75rem .9rem;border:1px solid var(--line);border-radius:12px;background:rgba(255,255,255,.02)}
+.hl small{display:block;color:var(--text-2);font-size:.72rem;letter-spacing:.06em;text-transform:uppercase}
+.hl strong{display:block;font-size:1.05rem;margin-top:3px}.hl span{font-size:.8rem;color:var(--text-2)}
+.note{margin-top:14px;color:var(--text-2);font-size:.78rem}
+#tip{position:fixed;pointer-events:none;background:#141a33;border:1px solid rgba(131,72,232,.5);border-radius:10px;padding:.5rem .7rem;font-size:.78rem;display:none;z-index:9;line-height:1.5}
+@media(max-width:820px){.grid{grid-template-columns:1fr}.sync{margin-left:0;align-items:flex-start}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="index.html">← F&amp;S - Operations</a>
+  <div class="head">
+    <div class="tile"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/><circle cx="12" cy="15.5" r="3"/><path d="M12 14v1.6l1 .6"/></svg></div>
+    <div><h1>Scheduling Operations</h1><p>F&amp;S · Scheduling accuracy</p></div>
+    <div class="sync mono"><span class="live" id="live">● LIVE</span><span id="syncT">connecting…</span><a href="#" id="refresh">↻ refresh now</a></div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab on" data-t="1">Scheduling Accuracy %</button>
+    <button class="tab" data-t="2">Dynamic Scheduling · Intra-State</button>
+    <button class="tab" data-t="3">Dynamic Scheduling · Inter-State</button>
+  </div>
+  <div class="ctrl">
+    <span id="p1" style="display:contents"><button class="pill on" data-m="err">Error %</button>
+    <button class="pill" data-m="acc">Accuracy %</button></span>
+    <label class="sw mono" id="lab"><i></i>Data labels</label>
+  </div>
+
+  <div id="d1">
+  <div class="kpis" id="kpis"></div>
+
+  <div class="grid">
+    <div class="panel"><h2 id="t1">Monthly error %<span>FY 26 vs FY 27</span></h2>
+      <div class="legend"><span><i style="background:#8348e8"></i>FY 26</span><span><i style="background:#d9fe51"></i>FY 27</span></div>
+      <div id="c1"></div></div>
+    <div class="panel"><h2>Highlights</h2><ul class="hl" id="hl"></ul></div>
+    <div class="panel full"><h2>FY 27 vs FY 26 change<span id="t2"></span></h2>
+      <div class="legend"><span><i style="background:#d9fe51"></i>Better than FY 26</span><span><i style="background:#ff6b8a"></i>Worse than FY 26</span></div>
+      <div id="c2"></div></div>
+  </div>
+  <p class="note mono">Source: Scheduling Accuracy % data sheet · Accuracy % = 100 − Error % · FY 27 months not yet reported are left blank.</p>
+</div>
+<div id="d2" hidden>
+  <div class="kpis" id="kpis2"></div>
+  <div class="grid">
+    <div class="panel"><h2>DSM reduction %<span>FY 26 vs FY 27</span></h2>
+      <div class="legend"><span><i style="background:#8348e8"></i>FY 26</span><span><i style="background:#d9fe51"></i>FY 27</span></div><div id="e1"></div></div>
+    <div class="panel"><h2>Highlights</h2><ul class="hl" id="hl2"></ul></div>
+    <div class="panel full"><h2>DSM cost: RES_FC vs DYN_FC<span>Rs. in lakhs</span></h2>
+      <div class="ctrl" style="margin:.5rem 0"><button class="pill on" data-fy="26">FY 26</button><button class="pill" data-fy="27">FY 27</button></div>
+      <div class="legend"><span><i style="background:#8348e8"></i>DSM RES_FC (before)</span><span><i style="background:#d9fe51"></i>DSM DYN_FC (dynamic)</span></div><div id="e2"></div></div>
+    <div class="panel full"><h2>DSM reduction<span>Rs. in lakhs · FY 26 vs FY 27</span></h2>
+      <div class="legend"><span><i style="background:#8348e8"></i>FY 26</span><span><i style="background:#d9fe51"></i>FY 27</span></div><div id="e3"></div></div>
+    <div class="panel full"><h2>Capacity<span>MW · FY 26 vs FY 27</span></h2>
+      <div class="legend"><span><i style="background:#8348e8"></i>FY 26</span><span><i style="background:#d9fe51"></i>FY 27</span></div><div id="e4"></div></div>
+  </div>
+  <p class="note mono">Source: DYNAMIC_SCHEDULING_INTRA_STATE tab · DSM reduction = DSM RES_FC − DSM DYN_FC · FY 27 covers Apr–Oct; months not yet reported are blank.</p>
+</div>
+<div id="d3" hidden>
+  <div class="kpis" id="kpis3"></div>
+  <div class="grid">
+    <div class="panel"><h2>DSM reduction %<span>FY 26 vs FY 27</span></h2>
+      <div class="legend"><span><i style="background:#8348e8"></i>FY 26</span><span><i style="background:#d9fe51"></i>FY 27</span></div><div id="f1"></div></div>
+    <div class="panel"><h2>Highlights</h2><ul class="hl" id="hl3"></ul></div>
+    <div class="panel full"><h2>Final Fc vs DYN SCH<span>Revenue loss %</span></h2>
+      <div class="ctrl" style="margin:.5rem 0"><button class="pill on" data-fy3="26">FY 26</button><button class="pill" data-fy3="27">FY 27</button></div>
+      <div class="legend"><span><i style="background:#8348e8"></i>Final Fc</span><span><i style="background:#d9fe51"></i>DYN SCH</span></div><div id="f2"></div></div>
+    <div class="panel full"><h2>Revenue loss reduction<span>Final Fc − DYN SCH · FY 26 vs FY 27</span></h2>
+      <div class="legend"><span><i style="background:#8348e8"></i>FY 26</span><span><i style="background:#d9fe51"></i>FY 27</span></div><div id="f3"></div></div>
+    <div class="panel full"><h2>Capacity<span>MW · FY 26 vs FY 27</span></h2>
+      <div class="legend"><span><i style="background:#8348e8"></i>FY 26</span><span><i style="background:#d9fe51"></i>FY 27</span></div><div id="f4"></div></div>
+  </div>
+  <p class="note mono">Source: DYNAMIC_SCHEDULING_INTER_STATE tab (sample data) · Reduction = Final Fc − DYN SCH · FY 27 covers Apr–Oct; months not yet reported are blank.</p>
+
+
+</div>
+<div id="tip" class="mono"></div>
+
+<script>
+const M=['Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec','Jan','Feb','Mar'];
+let A=[.004,.003,.002,.003,.006,.007,.003,.007,.016,.005,.003,.007];   // FY 26 error %
+let B=[.002,.004,.006,.002,.001,.006,null,null,null,null,null,null];  // FY 27 error %
+let mode='err',labels=false;
+const val=x=>x==null?null:(mode==='err'?x:100-x);
+const fmt=x=>x.toFixed(3)+'%';
+let n,last,A_ytd,B_ytd,A_full;
+const avg=a=>a.reduce((s,x)=>s+x,0)/a.length;
+function recompute(){n=B.filter(x=>x!=null).length;last=n-1;A_ytd=avg(A.slice(0,n));B_ytd=avg(B.slice(0,n));A_full=avg(A)}recompute();
+const better=(a,b)=>mode==='err'?b<a:b>a;
+const NS='http://www.w3.org/2000/svg';
+const tip=document.getElementById('tip');
+
+function kpis(){
+  const imp=(A_ytd-B_ytd)/A_ytd*100;
+  let bi=0;B.forEach((x,i)=>{if(x!=null&&x<B[bi])bi=i});
+  const show=x=>mode==='err'?fmt(x):fmt(100-x);
+  document.getElementById('kpis').innerHTML=`
+   <div class="kpi"><small>FY 27 YTD avg ${mode==='err'?'error':'accuracy'}</small><b>${show(B_ytd)}</b><em>${M[0]}–${M[last]} · ${n} months</em></div>
+   <div class="kpi"><small>FY 26 same period</small><b>${show(A_ytd)}</b><em>${M[0]}–${M[last]}</em></div>
+   <div class="kpi"><small>Error reduction YTD</small><b class="${imp>=0?'good':'warn'}">${imp>=0?'↓':'↑'} ${Math.abs(imp).toFixed(0)}<span>%</span></b><em>FY 27 vs FY 26, same months</em></div>
+   <div class="kpi"><small>FY 26 full-year avg</small><b>${show(A_full)}</b><em>12 months</em></div>`;
+  let w=0;A.forEach((x,i)=>{if(x>A[w])w=i});
+  let cnt=0;for(let i=0;i<n;i++)if(B[i]<A[i])cnt++;
+  document.getElementById('hl').innerHTML=`
+   <li><small>Best month · FY 27</small><strong class="good">${M[bi]} · ${show(B[bi])}</strong><span>Lowest error this year</span></li>
+   <li><small>Peak error · FY 26</small><strong class="warn">${M[w]} · ${show(A[w])}</strong><span>Highest in the last year</span></li>
+   <li><small>Months improved</small><strong>${cnt} of ${n}</strong><span>FY 27 better than FY 26</span></li>
+   <li><small>FY 27 latest · ${M[last]}</small><strong>${show(B[last])}</strong><span>vs ${show(A[last])} in FY 26</span></li>`;
+}
+function el(t,a,p){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e}
+function tipShow(e,html){tip.innerHTML=html;tip.style.display='block';tip.style.left=Math.min(e.clientX+14,innerWidth-190)+'px';tip.style.top=e.clientY+14+'px'}
+function tipHide(){tip.style.display='none'}
+const row=i=>{const a=val(A[i]),b=val(B[i]);return `<b>${M[i]}</b><br>FY 26: ${fmt(a)}<br>FY 27: ${b==null?'—':fmt(b)}`};
+
+function line(){
+  const W=800,H=320,l=64,r=16,t=16,bt=34,svg=el('svg',{viewBox:`0 0 ${W} ${H}`});
+  const all=[...A,...B].filter(x=>x!=null).map(val);
+  let lo=Math.min(...all),hi=Math.max(...all);
+  if(mode==='err')lo=0;const pad=(hi-lo)*.12||.001;hi+=pad;if(mode!=='err')lo-=pad;
+  const X=i=>l+(W-l-r)*i/11,Y=v=>t+(H-t-bt)*(1-(v-lo)/(hi-lo));
+  for(let k=0;k<=4;k++){const v=lo+(hi-lo)*k/4,y=Y(v);
+    el('line',{x1:l,x2:W-r,y1:y,y2:y,stroke:'rgba(255,255,255,.07)'},svg);
+    el('text',{x:l-8,y:y+4,'text-anchor':'end'},svg).textContent=fmt(v)}
+  M.forEach((m,i)=>el('text',{x:X(i),y:H-10,'text-anchor':'middle'},svg).textContent=m);
+  const defs=el('defs',{},svg),g=el('linearGradient',{id:'g',x1:0,x2:0,y1:0,y2:1},defs);
+  el('stop',{offset:'0%','stop-color':'#8348e8','stop-opacity':.35},g);el('stop',{offset:'100%','stop-color':'#8348e8','stop-opacity':0},g);
+  const pts=(S)=>S.map((x,i)=>x==null?null:[X(i),Y(val(x))]).filter(Boolean);
+  const pa=pts(A);
+  el('path',{d:'M'+pa.map(p=>p.join(',')).join('L')+`L${pa[pa.length-1][0]},${Y(lo)}L${pa[0][0]},${Y(lo)}Z`,fill:'url(#g)'},svg);
+  [[A,'#8348e8'],[B,'#d9fe51']].forEach(([S,c])=>{const p=pts(S);
+    el('path',{d:'M'+p.map(q=>q.join(',')).join('L'),fill:'none',stroke:c,'stroke-width':2.5,'stroke-linejoin':'round'},svg);
+    p.forEach(q=>el('circle',{cx:q[0],cy:q[1],r:4,fill:'#080b19',stroke:c,'stroke-width':2},svg));
+    if(labels)S.forEach((x,i)=>{if(x!=null)el('text',{x:X(i),y:Y(val(x))+(c==='#d9fe51'?-10:16),'text-anchor':'middle',class:'v'},svg).textContent=val(x).toFixed(3)})});
+  M.forEach((m,i)=>{const h=el('rect',{x:X(i)-(W-l-r)/22,y:t,width:(W-l-r)/11,height:H-t-bt,fill:'transparent'},svg);
+    h.onmousemove=e=>tipShow(e,row(i));h.onmouseleave=tipHide});
+  const c=document.getElementById('c1');c.innerHTML='';c.appendChild(svg);
+}
+function delta(){
+  const W=800,H=260,l=64,r=16,t=16,bt=34,svg=el('svg',{viewBox:`0 0 ${W} ${H}`});
+  const d=[];for(let i=0;i<n;i++)d.push(val(B[i])-val(A[i]));
+  const m=Math.max(...d.map(Math.abs))*1.2||.001,mid=t+(H-t-bt)/2,sc=(H-t-bt)/2/m;
+  [-1,0,1].forEach(k=>{const y=mid-k*m*sc;el('line',{x1:l,x2:W-r,y1:y,y2:y,stroke:k?'rgba(255,255,255,.07)':'rgba(255,255,255,.3)'},svg);
+    el('text',{x:l-8,y:y+4,'text-anchor':'end'},svg).textContent=(k>0?'+':k<0?'−':'')+Math.abs(k*m).toFixed(3)+'%'});
+  const bw=(W-l-r)/n;
+  d.forEach((x,i)=>{const ok=better(val(A[i]),val(B[i])),h=Math.max(Math.abs(x)*sc,2),cx=l+bw*i+bw/2;
+    const y=x>=0?mid-h:mid;
+    const rc=el('rect',{x:cx-bw*.28,y,width:bw*.56,height:h,rx:4,fill:ok?'#d9fe51':'#ff6b8a'},svg);
+    el('text',{x:cx,y:H-10,'text-anchor':'middle'},svg).textContent=M[i];
+    if(labels)el('text',{x:cx,y:x>=0?y-6:y+h+13,'text-anchor':'middle',class:'v'},svg).textContent=(x>0?'+':'')+x.toFixed(3);
+    rc.onmousemove=e=>tipShow(e,row(i)+`<br>Change: ${x>0?'+':''}${x.toFixed(3)} pts`);rc.onmouseleave=tipHide});
+  const c=document.getElementById('c2');c.innerHTML='';c.appendChild(svg);
+  document.getElementById('t2').textContent=mode==='err'?' · below zero = fewer errors':' · above zero = higher accuracy';
+}
+let tab=1,fy=26;
+function render(){if(tab===2){render2();return}if(tab===3){render3();return}
+  document.getElementById('t1').innerHTML=(mode==='err'?'Monthly error %':'Monthly accuracy %')+'<span>FY 26 vs FY 27</span>';
+  kpis();line();delta();
+}
+document.querySelectorAll('#p1 .pill').forEach(b=>b.onclick=()=>{mode=b.dataset.m;document.querySelectorAll('#p1 .pill').forEach(x=>x.classList.toggle('on',x===b));render()});
+
+/* ---------- Dataset 2: Dynamic Scheduling Intra-State ---------- */
+const pad=a=>a.concat(Array(12-a.length).fill(null));
+let D26={cap:[6722,7547,8856,9846,9187,8972,9306,9321,8532,7955,8163,7977],res:[194,388,273,286,344,291,111,64,106,150,128,199],dyn:[128,269,240,230,255,217,66,49,61,101,71,131],red:[66,119,32,56,90,74,45,15,45,49,57,68],pct:[34.02,30.67,12.09,19.58,25.87,25.43,40.54,23.44,42.45,32.67,44.53,34.17]};
+let D27={cap:pad([9945,11486,11339,10862,10282,10596,9381]),res:pad([303,461,419,598,601,349,113]),dyn:pad([234,325,357,452,457,276,72]),red:pad([69,136,62,147,144,74,40]),pct:pad([22.88,29.50,14.80,24.41,23.96,20.92,35.91])};
+let n2=7,n3=7,T2={red27:673,pct27:23.59},T3={fc27:2844,dyn27:2173,pct27:23.59,fc26:2534,dyn26:1818,pct26:28.26};
+const nf=x=>Math.round(x).toLocaleString('en-IN'), pc=x=>x.toFixed(2)+'%';
+const sm=(a,k)=>a.slice(0,k).reduce((s,x)=>s+x,0);
+const trow=(i,ser,f)=>`<b>${M[i]}</b>`+ser.map(q=>`<br><span style="color:${q.c}">●</span> ${q.n}: ${q.d[i]==null?'—':f(q.d[i])}`).join('');
+
+function gLine(id,ser,f,zero){
+  const W=800,H=300,l=72,r=16,t=16,bt=34,svg=el('svg',{viewBox:`0 0 ${W} ${H}`});
+  const all=ser.flatMap(q=>q.d).filter(x=>x!=null);let lo=zero?0:Math.min(...all),hi=Math.max(...all);
+  const p=(hi-lo)*.12||1;hi+=p;if(!zero)lo-=p;
+  const X=i=>l+(W-l-r)*i/11,Y=v=>t+(H-t-bt)*(1-(v-lo)/(hi-lo));
+  for(let k=0;k<=4;k++){const v=lo+(hi-lo)*k/4,y=Y(v);el('line',{x1:l,x2:W-r,y1:y,y2:y,stroke:'rgba(255,255,255,.07)'},svg);el('text',{x:l-8,y:y+4,'text-anchor':'end'},svg).textContent=f(v)}
+  M.forEach((m,i)=>el('text',{x:X(i),y:H-10,'text-anchor':'middle'},svg).textContent=m);
+  const d=el('defs',{},svg),g=el('linearGradient',{id:'g'+id,x1:0,x2:0,y1:0,y2:1},d);
+  el('stop',{offset:'0%','stop-color':'#8348e8','stop-opacity':.35},g);el('stop',{offset:'100%','stop-color':'#8348e8','stop-opacity':0},g);
+  const pts=q=>q.d.map((x,i)=>x==null?null:[X(i),Y(x)]).filter(Boolean),p0=pts(ser[0]);
+  el('path',{d:'M'+p0.map(a=>a.join(',')).join('L')+`L${p0[p0.length-1][0]},${Y(lo)}L${p0[0][0]},${Y(lo)}Z`,fill:`url(#g${id})`},svg);
+  ser.forEach((q,si)=>{const pp=pts(q);
+    el('path',{d:'M'+pp.map(a=>a.join(',')).join('L'),fill:'none',stroke:q.c,'stroke-width':2.5,'stroke-linejoin':'round'},svg);
+    pp.forEach(a=>el('circle',{cx:a[0],cy:a[1],r:4,fill:'#080b19',stroke:q.c,'stroke-width':2},svg));
+    if(labels)q.d.forEach((x,i)=>{if(x!=null)el('text',{x:X(i),y:Y(x)+(si?-10:16),'text-anchor':'middle',class:'v'},svg).textContent=f(x).replace(' MW','')})});
+  M.forEach((m,i)=>{const h=el('rect',{x:X(i)-(W-l-r)/22,y:t,width:(W-l-r)/11,height:H-t-bt,fill:'transparent'},svg);h.onmousemove=e=>tipShow(e,trow(i,ser,f));h.onmouseleave=tipHide});
+  const c=document.getElementById(id);c.innerHTML='';c.appendChild(svg);
+}
+function gBars(id,ser,f){
+  const W=800,H=300,l=72,r=16,t=16,bt=34,svg=el('svg',{viewBox:`0 0 ${W} ${H}`});
+  const hi=Math.max(...ser.flatMap(q=>q.d).filter(x=>x!=null))*1.15,Y=v=>t+(H-t-bt)*(1-v/hi),bw=(W-l-r)/12;
+  for(let k=0;k<=4;k++){const v=hi*k/4,y=Y(v);el('line',{x1:l,x2:W-r,y1:y,y2:y,stroke:'rgba(255,255,255,.07)'},svg);el('text',{x:l-8,y:y+4,'text-anchor':'end'},svg).textContent=f(v)}
+  M.forEach((m,i)=>{const cx=l+bw*i+bw/2,w=bw*.72/ser.length;
+    el('text',{x:cx,y:H-10,'text-anchor':'middle'},svg).textContent=m;
+    ser.forEach((q,si)=>{const x=q.d[i];if(x==null)return;const y=Y(x),rc=el('rect',{x:cx-bw*.36+w*si,y,width:w-2,height:Y(0)-y,rx:3,fill:q.c},svg);
+      if(labels)el('text',{x:cx-bw*.36+w*si+(w-2)/2,y:y-5,'text-anchor':'middle',class:'v'},svg).textContent=f(x);
+      rc.onmousemove=e=>tipShow(e,trow(i,ser,f));rc.onmouseleave=tipHide})});
+  const c=document.getElementById(id);c.innerHTML='';c.appendChild(svg);
+}
+function render2(){
+  const r27=D27.res.slice(0,n2),d27=D27.dyn.slice(0,n2);
+  const red27=T2.red27,pct27=T2.pct27, red26=sm(D26.red,n2), pct26=(sm(D26.res,n2)-sm(D26.dyn,n2))/sm(D26.res,n2)*100;
+  const up=(red27-red26)/red26*100;
+  document.getElementById('kpis2').innerHTML=`
+   <div class="kpi"><small>FY 27 YTD DSM reduction</small><b>Rs ${nf(red27)}<span> lakhs</span></b><em class="good">↑ ${up.toFixed(0)}% vs Rs ${nf(red26)} L same period FY 26</em></div>
+   <div class="kpi"><small>DSM reduction % · FY 27 YTD</small><b>${pc(pct27)}</b><em class="${pct27>=pct26?'good':'warn'}">${pct27>=pct26?'↑':'↓'} vs ${pc(pct26)} same period FY 26</em></div>
+   <div class="kpi"><small>FY 27 YTD DSM cost</small><b>Rs ${nf(sm(d27,n2))}<span> L</span></b><em>DYN_FC · vs RES_FC Rs ${nf(sm(r27,n2))} L</em></div>
+   <div class="kpi"><small>Capacity · ${M[n2-1]} FY 27</small><b>${nf(D27.cap[n2-1])}<span> MW</span></b><em>vs ${nf(D26.cap[n2-1])} MW in ${M[n2-1]} FY 26</em></div>`;
+  const mx=(a,k=a.length)=>{let b=0;for(let i=0;i<k;i++)if(a[i]!=null&&a[i]>a[b])b=i;return b};
+  const b27=mx(D27.pct,n2),b26=mx(D26.pct),r=mx(D27.red,n2),c=mx(D27.cap,n2);
+  document.getElementById('hl2').innerHTML=`
+   <li><small>Best reduction % · FY 27</small><strong class="good">${M[b27]} · ${pc(D27.pct[b27])}</strong><span>Highest in the year so far</span></li>
+   <li><small>Best reduction % · FY 26</small><strong>${M[b26]} · ${pc(D26.pct[b26])}</strong><span>Peak of last year</span></li>
+   <li><small>Biggest saving · FY 27</small><strong class="good">${M[r]} · Rs ${nf(D27.red[r])} L</strong><span>vs Rs ${nf(D26.red[r])} L in FY 26</span></li>
+   <li><small>Peak capacity · FY 27</small><strong>${M[c]} · ${nf(D27.cap[c])} MW</strong><span>vs ${nf(D26.cap[c])} MW in ${M[c]} FY 26</span></li>`;
+  gLine('e1',[{n:'FY 26',c:'#8348e8',d:D26.pct},{n:'FY 27',c:'#d9fe51',d:D27.pct}],x=>x.toFixed(1)+'%',true);
+  const D=fy===26?D26:D27;
+  gBars('e2',[{n:'RES_FC',c:'#8348e8',d:D.res},{n:'DYN_FC',c:'#d9fe51',d:D.dyn}],nf);
+  gBars('e3',[{n:'FY 26',c:'#8348e8',d:D26.red},{n:'FY 27',c:'#d9fe51',d:D27.red}],nf);
+  gLine('e4',[{n:'FY 26',c:'#8348e8',d:D26.cap},{n:'FY 27',c:'#d9fe51',d:D27.cap}],nf,false);
+}
+document.querySelectorAll('[data-fy]').forEach(b=>b.onclick=()=>{fy=+b.dataset.fy;document.querySelectorAll('[data-fy]').forEach(x=>x.classList.toggle('on',x===b));render2()});
+
+/* ---------- Dataset 3: Dynamic Scheduling Inter-State (sample data) ---------- */
+let I26={cap:[6722,7547,8856,9846,9187,8972,9306,9321,8532,7955,8163,7977],fc:[194,388,273,286,344,291,111,64,106,150,128,199],dyn:[128,269,240,230,255,217,66,49,61,101,71,131],pct:[34.02,30.67,12.09,19.58,25.87,25.43,40.54,23.44,42.45,32.67,44.53,34.17]};
+let I27={cap:pad([9945,11486,11339,10862,10282,10596,9381]),fc:pad([303,461,419,598,601,349,113]),dyn:pad([234,325,357,452,457,276,72]),pct:pad([22.88,29.50,14.80,24.41,23.96,20.92,35.91])};
+const ired=o=>o.fc.map((x,i)=>x==null?null:x-o.dyn[i]);
+const ps=x=>nf(x)+'%';
+let fy3=26;
+function render3(){
+  const R26=ired(I26),R27=ired(I27),fc27=T3.fc27,dyn27=T3.dyn27,pct27=T3.pct27;
+  const pct26=(sm(I26.fc,n3)-sm(I26.dyn,n3))/sm(I26.fc,n3)*100;
+  document.getElementById('kpis3').innerHTML=`
+   <div class="kpi"><small>FY 27 YTD DYN SCH</small><b>${nf(dyn27)}<span> %</span></b><em>Final Fc: ${nf(fc27)}% · sheet total</em></div>
+   <div class="kpi"><small>DSM reduction % · FY 27 YTD</small><b>${pc(pct27)}</b><em class="${pct27>=pct26?'good':'warn'}">${pct27>=pct26?'↑':'↓'} vs ${pc(pct26)} same period FY 26</em></div>
+   <div class="kpi"><small>FY 26 full year</small><b>${T3.pct26.toFixed(2)}<span> %</span></b><em>Final Fc ${nf(T3.fc26)}% → DYN SCH ${nf(T3.dyn26)}%</em></div>
+   <div class="kpi"><small>Capacity · ${M[n3-1]} FY 27</small><b>${nf(I27.cap[n3-1])}<span> MW</span></b><em>vs ${nf(I26.cap[n3-1])} MW in ${M[n3-1]} FY 26</em></div>`;
+  const mx=(a,k=a.length)=>{let b=0;for(let i=0;i<k;i++)if(a[i]!=null&&a[i]>a[b])b=i;return b};
+  const b27=mx(I27.pct,n3),b26=mx(I26.pct),r=mx(R27,n3),c=mx(I27.cap,n3);
+  document.getElementById('hl3').innerHTML=`
+   <li><small>Best reduction % · FY 27</small><strong class="good">${M[b27]} · ${pc(I27.pct[b27])}</strong><span>Highest in the year so far</span></li>
+   <li><small>Best reduction % · FY 26</small><strong>${M[b26]} · ${pc(I26.pct[b26])}</strong><span>Peak of last year</span></li>
+   <li><small>Biggest reduction · FY 27</small><strong class="good">${M[r]} · ${ps(R27[r])}</strong><span>vs ${ps(R26[r])} in FY 26</span></li>
+   <li><small>Peak capacity · FY 27</small><strong>${M[c]} · ${nf(I27.cap[c])} MW</strong><span>vs ${nf(I26.cap[c])} MW in ${M[c]} FY 26</span></li>`;
+  gLine('f1',[{n:'FY 26',c:'#8348e8',d:I26.pct},{n:'FY 27',c:'#d9fe51',d:I27.pct}],x=>x.toFixed(1)+'%',true);
+  const D=fy3===26?I26:I27;
+  gBars('f2',[{n:'Final Fc',c:'#8348e8',d:D.fc},{n:'DYN SCH',c:'#d9fe51',d:D.dyn}],ps);
+  gBars('f3',[{n:'FY 26',c:'#8348e8',d:R26},{n:'FY 27',c:'#d9fe51',d:R27}],ps);
+  gLine('f4',[{n:'FY 26',c:'#8348e8',d:I26.cap},{n:'FY 27',c:'#d9fe51',d:I27.cap}],nf,false);
+}
+document.querySelectorAll('[data-fy3]').forEach(b=>b.onclick=()=>{fy3=+b.dataset.fy3;document.querySelectorAll('[data-fy3]').forEach(x=>x.classList.toggle('on',x===b));render3()});
+document.querySelectorAll('.tab[data-t]').forEach(b=>b.onclick=()=>{tab=+b.dataset.t;
+  document.querySelectorAll('.tab[data-t]').forEach(x=>x.classList.toggle('on',x===b));
+  document.getElementById('d1').hidden=tab!==1;document.getElementById('d2').hidden=tab!==2;document.getElementById('d3').hidden=tab!==3;
+  document.getElementById('p1').style.display=tab===1?'contents':'none';render()});
+
+/* ---------- Live data from published Google Sheet ---------- */
+const SRC='https://docs.google.com/spreadsheets/d/e/2PACX-1vTJWgtcArroo-C6j-F68eGAT6RZrfY08C8XJMbvwO7AVLL9XZoBceEbu2bnLvFeVNdHjI1CyQHs20_u/pub?single=true&output=csv&gid=';
+const GID={acc:'0',intra:'441244502',inter:'224697090'};
+function csv(t){const rows=[];let r=[],c='',q=false;
+  for(let i=0;i<t.length;i++){const ch=t[i];
+    if(q){if(ch==='"'){if(t[i+1]==='"'){c+='"';i++}else q=false}else c+=ch}
+    else if(ch==='"')q=true;else if(ch===','){r.push(c);c=''}
+    else if(ch==='\n'||ch==='\r'){if(ch==='\r'&&t[i+1]==='\n')i++;r.push(c);rows.push(r);r=[];c=''}else c+=ch}
+  if(c!==''||r.length){r.push(c);rows.push(r)}return rows}
+const num=v=>{if(v==null)return null;v=String(v).replace(/[%,\s]/g,'');return v===''||isNaN(+v)?null:+v};
+const MN=['april','may','june','july','august','september','october','november','december','january','february','march'];
+function table(rows){ // month rows -> {cols[], total}
+  const data=MN.map(()=>null);let total=null;
+  rows.forEach(r=>{const k=MN.indexOf((r[0]||'').trim().toLowerCase());
+    if(k>=0)data[k]=r;
+    else if(!(r[0]||'').trim()&&r.slice(1).some(x=>num(x)!=null)&&data.some(Boolean))total=r});
+  return {data,total}}
+const col=(t,j)=>t.data.map(r=>r?num(r[j]):null);
+const cnt=a=>a.filter(x=>x!=null).length;
+async function get(g){const r=await fetch(SRC+g+'&_='+Date.now());if(!r.ok)throw new Error(g);return table(csv(await r.text()))}
+async function load(){
+  const live=document.getElementById('live'),st=document.getElementById('syncT');
+  try{
+    const [a,b,c]=await Promise.all([get(GID.acc),get(GID.intra),get(GID.inter)]);
+    A=col(a,1);B=col(a,2);recompute();
+    D26={cap:col(b,1),res:col(b,2),dyn:col(b,3),red:col(b,4),pct:col(b,5)};
+    D27={cap:col(b,6),res:col(b,7),dyn:col(b,8),red:col(b,9),pct:col(b,10)};
+    n2=cnt(D27.res);
+    const bt=b.total;if(bt){const v=j=>num(bt[j]);T2={red27:v(9)??sm(D27.red,n2),pct27:v(10)??((sm(D27.res,n2)-sm(D27.dyn,n2))/sm(D27.res,n2)*100)}}
+    else T2={red27:sm(D27.red,n2),pct27:(sm(D27.res,n2)-sm(D27.dyn,n2))/sm(D27.res,n2)*100};
+    I26={cap:col(c,1),fc:col(c,2),dyn:col(c,3),pct:col(c,4)};
+    I27={cap:col(c,5),fc:col(c,6),dyn:col(c,7),pct:col(c,8)};
+    n3=cnt(I27.fc);
+    const ct=c.total,w=j=>ct?num(ct[j]):null;
+    T3={fc27:w(6)??sm(I27.fc,n3),dyn27:w(7)??sm(I27.dyn,n3),pct27:w(8)??((sm(I27.fc,n3)-sm(I27.dyn,n3))/sm(I27.fc,n3)*100),
+        fc26:w(2)??sm(I26.fc,12),dyn26:w(3)??sm(I26.dyn,12),pct26:w(4)??((sm(I26.fc,12)-sm(I26.dyn,12))/sm(I26.fc,12)*100)};
+    live.textContent='● LIVE';live.classList.remove('off');
+    st.textContent='last synced: '+new Date().toLocaleTimeString('en-GB');
+  }catch(e){
+    live.textContent='● OFFLINE';live.classList.add('off');
+    st.textContent='sheet unreachable · showing saved data';
+  }
+  render();
+}
+document.getElementById('refresh').onclick=e=>{e.preventDefault();document.getElementById('syncT').textContent='syncing…';load()};
+document.getElementById('lab').onclick=e=>{labels=!labels;e.currentTarget.classList.toggle('on',labels);render()};
+render();
+load();setInterval(load,300000);
+</script>
+</body>
+</html>
