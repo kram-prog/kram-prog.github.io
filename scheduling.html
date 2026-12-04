@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Scheduling Operations · REconnect energy</title>
+<link rel="icon" href="re-logo.png" />
+<style>
+:root{--bg:#080b19;--card:#0d1225;--line:rgba(255,255,255,.08);--purple:#8348e8;--lime:#d9fe51;--bad:#ff6b8a;--text:#f2f3f8;--text-2:#9aa0b8}
+*{box-sizing:border-box}html,body{margin:0}
+body{background:var(--bg);color:var(--text);font-family:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.mono{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+.wrap{max-width:1100px;margin:0 auto;padding:1.5rem 1.25rem 3rem}
+.back{color:var(--text-2);text-decoration:none;font-size:.85rem}.back:hover{color:var(--text)}
+.head{display:flex;align-items:center;gap:16px;margin:1rem 0;padding-bottom:1.25rem;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.tile{width:56px;height:56px;border-radius:14px;background:rgba(131,72,232,.16);color:#b896ff;display:flex;align-items:center;justify-content:center;flex:none}
+.head h1{margin:0;font-size:1.7rem;font-weight:600}.head p{margin:2px 0 0;color:var(--text-2);font-size:.9rem}
+.sync{margin-left:auto;display:flex;flex-direction:column;align-items:flex-end;gap:4px;font-size:.75rem;color:var(--text-2)}.sync a{color:var(--text-2)}.sync a:hover{color:var(--text)}.live{padding:.3rem .8rem;border:1px solid rgba(217,254,81,.35);border-radius:999px;color:var(--lime)}.live.off{color:var(--bad);border-color:rgba(255,107,138,.4)}
+.tabs,.ctrl{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:1rem 0}
+.tab,.pill,.btn{padding:.6rem 1.1rem;border-radius:12px;border:1px solid var(--line);background:transparent;color:var(--text-2);font:inherit;font-size:.9rem;cursor:pointer}
+.tab.on,.pill.on{background:var(--purple);border-color:var(--purple);color:#fff}
+.pill{border-radius:999px;padding:.4rem .9rem;font-size:.85rem}
+.btn{border-radius:999px;padding:.4rem .9rem;font-size:.8rem}.btn:hover{color:var(--text)}
+.sw{display:flex;align-items:center;gap:8px;color:var(--text-2);font-size:.8rem;cursor:pointer;user-select:none}
+.sw i{width:38px;height:20px;border-radius:99px;background:#1b2140;position:relative;transition:.15s}
+.sw i:after{content:"";position:absolute;top:3px;left:3px;width:14px;height:14px;border-radius:50%;background:#8b8fb0;transition:.15s}
+.sw.on i{background:var(--purple)}.sw.on i:after{left:21px;background:#fff}
+.sp{margin-left:auto}
+.notice{margin:.5rem 0;padding:.7rem 1rem;border:1px solid rgba(255,107,138,.4);border-radius:12px;color:var(--text-2);font-size:.82rem}.notice a{color:var(--lime)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+.kpi{background:var(--card);border:1px solid var(--line);border-left:3px solid var(--purple);border-radius:16px;padding:1rem 1.2rem}
+.kpi small{display:block;color:var(--text-2);font-size:.72rem;letter-spacing:.08em;text-transform:uppercase}
+.kpi b{display:block;font-size:1.9rem;font-weight:600;margin:.35rem 0 .15rem}.kpi b span{font-size:.9rem;color:var(--text-2);font-weight:400}
+.kpi em{font-style:normal;font-size:.78rem;color:var(--text-2)}.good{color:var(--lime)!important}.warn{color:var(--bad)!important}
+.grid{display:grid;grid-template-columns:2fr 1fr;gap:14px;margin-top:14px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:1.1rem 1.2rem;min-width:0}
+.panel h2{margin:0 0 .2rem;font-size:1rem;font-weight:600}.panel h2 span{color:var(--text-2);font-size:.8rem;font-weight:400;margin-left:6px}
+.legend{display:flex;gap:16px;font-size:.8rem;color:var(--text-2);margin:.5rem 0}.legend i,.lg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px}
+.tb{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin:.5rem 0}
+.lg a{cursor:pointer;margin-right:14px;font-size:.8rem;color:var(--text-2);user-select:none}.lg a.off{opacity:.35;text-decoration:line-through}
+.ty{display:flex;gap:4px}.ty button{padding:.2rem .6rem;border-radius:8px;border:1px solid var(--line);background:transparent;color:var(--text-2);font:inherit;font-size:.72rem;cursor:pointer}
+.ty button.on{background:rgba(131,72,232,.3);border-color:var(--purple);color:#fff}.ty button:hover{color:#fff}
+.full{grid-column:1/-1}svg{width:100%;height:auto;display:block;overflow:visible}
+svg text{fill:#8b90ab;font-size:11px;font-family:ui-monospace,Menlo,monospace}svg .v{fill:#f2f3f8;font-size:10px}
+.hl{list-style:none;margin:.6rem 0 0;padding:0;display:flex;flex-direction:column;gap:12px}
+.hl li{padding:.75rem .9rem;border:1px solid var(--line);border-radius:12px;background:rgba(255,255,255,.02)}
+.hl small{display:block;color:var(--text-2);font-size:.72rem;letter-spacing:.06em;text-transform:uppercase}
+.hl strong{display:block;font-size:1.05rem;margin-top:3px}.hl span{font-size:.8rem;color:var(--text-2)}
+.note{margin-top:14px;color:var(--text-2);font-size:.78rem}
+#tip{position:fixed;pointer-events:none;background:#141a33;border:1px solid rgba(131,72,232,.5);border-radius:10px;padding:.5rem .7rem;font-size:.78rem;display:none;z-index:9;line-height:1.5}
+@media(max-width:820px){.grid{grid-template-columns:1fr}.sync{margin-left:0;align-items:flex-start}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="index.html">← F&amp;S - Operations</a>
+  <div class="head">
+    <div class="tile"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/><circle cx="12" cy="15.5" r="3"/><path d="M12 14v1.6l1 .6"/></svg></div>
+    <div><h1>Scheduling Operations</h1><p>F&amp;S · Scheduling accuracy &amp; dynamic scheduling</p></div>
+    <div class="sync mono"><span class="live" id="live">● LIVE</span><span id="syncT">connecting…</span><span><a href="#" id="refresh">↻ refresh now</a> · <a href="index.html#sched-link">⚙ data link</a></span></div>
+  </div>
+  <div class="notice" id="nolink" hidden>No data link is set in this browser, so sample data is shown. <a href="index.html#sched-link">Set the link on the home page</a> to see live numbers.</div>
+
+  <div class="tabs">
+    <button class="tab on" data-t="1">Scheduling Accuracy %</button>
+    <button class="tab" data-t="2">Dynamic Scheduling · Intra-State</button>
+    <button class="tab" data-t="3">Dynamic Scheduling · Inter-State</button>
+  </div>
+  <div class="ctrl">
+    <span id="p1" style="display:contents"><button class="pill on" data-m="err">Error %</button><button class="pill" data-m="acc">Accuracy %</button></span>
+    <label class="sw mono" id="lab"><i></i>Data labels</label>
+    <label class="sw mono" id="rng"><i></i>Reported months only</label>
+    <button class="btn sp mono" id="reset">Reset chart settings</button>
+  </div>
+
+  <div id="d1">
+    <div class="kpis" id="kpis"></div>
+    <div class="grid">
+      <div class="panel"><h2 id="t1">Monthly error %<span>FY 26 vs FY 27</span></h2><div id="c1"></div></div>
+      <div class="panel"><h2>Highlights</h2><ul class="hl" id="hl"></ul></div>
+      <div class="panel full"><h2>FY 27 vs FY 26 change<span id="t2"></span></h2>
+        <div class="legend"><span><i style="background:#d9fe51"></i>Better than FY 26</span><span><i style="background:#ff6b8a"></i>Worse than FY 26</span></div>
+        <div id="c2"></div></div>
+    </div>
+    <p class="note mono">Source: Scheduling Accuracy % data sheet · Accuracy % = 100 − Error % · FY 27 months not yet reported are left blank.</p>
+  </div>
+
+  <div id="d2" hidden>
+    <div class="kpis" id="kpis2"></div>
+    <div class="grid">
+      <div class="panel"><h2>DSM reduction %<span>FY 26 vs FY 27</span></h2><div id="e1"></div></div>
+      <div class="panel"><h2>Highlights</h2><ul class="hl" id="hl2"></ul></div>
+      <div class="panel full"><h2>DSM cost: RES_FC vs DYN_FC<span>Rs. in lakhs</span></h2>
+        <div class="ctrl" style="margin:.5rem 0"><button class="pill on" data-fy="26">FY 26</button><button class="pill" data-fy="27">FY 27</button></div><div id="e2"></div></div>
+      <div class="panel full"><h2>DSM reduction<span>Rs. in lakhs · FY 26 vs FY 27</span></h2><div id="e3"></div></div>
+      <div class="panel full"><h2>Capacity<span>MW · FY 26 vs FY 27</span></h2><div id="e4"></div></div>
+    </div>
+    <p class="note mono">Source: DYNAMIC_SCHEDULING_INTRA_STATE tab · DSM reduction = DSM RES_FC − DSM DYN_FC · FY 27 covers the months reported so far.</p>
+  </div>
+
+  <div id="d3" hidden>
+    <div class="kpis" id="kpis3"></div>
+    <div class="grid">
+      <div class="panel"><h2>Revenue loss reduction %<span>FY 26 vs FY 27</span></h2><div id="f1"></div></div>
+      <div class="panel"><h2>Highlights</h2><ul class="hl" id="hl3"></ul></div>
+      <div class="panel full"><h2>Final Fc vs DYN SCH<span>Revenue loss %</span></h2>
+        <div class="ctrl" style="margin:.5rem 0"><button class="pill on" data-fy3="26">FY 26</button><button class="pill" data-fy3="27">FY 27</button></div><div id="f2"></div></div>
+      <div class="panel full"><h2>Revenue loss reduction<span>Final Fc − DYN SCH · percentage points · FY 26 vs FY 27</span></h2><div id="f3"></div></div>
+      <div class="panel full"><h2>DYN SCH revenue loss %<span>FY 26 vs FY 27</span></h2><div id="f4"></div></div>
+      <div class="panel full" id="capP" hidden><h2>Capacity<span>MW · FY 26 vs FY 27</span></h2><div id="f5"></div></div>
+    </div>
+    <p class="note mono">Source: DYNAMIC_SCHEDULING_INTER_STATE tab · Revenue loss reduction % = (Final Fc − DYN SCH) ÷ Final Fc · YTD figures are simple monthly averages unless the sheet has a total row · months not yet reported are blank.</p>
+  </div>
+</div>
+<div id="tip" class="mono"></div>
+
+<script>
+const M=['Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec','Jan','Feb','Mar'];
+const NS='http://www.w3.org/2000/svg',tip=document.getElementById('tip');
+const pad=a=>a.concat(Array(12-a.length).fill(null));
+const nf=x=>x==null?'—':Math.round(x).toLocaleString('en-IN'),pc=x=>x==null?'—':x.toFixed(2)+'%';
+const av=a=>{const x=a.filter(v=>v!=null);return x.length?x.reduce((s,v)=>s+v,0)/x.length:null};
+const sm=(a,k)=>a.slice(0,k).reduce((s,x)=>s+x,0);
+const cnt=a=>a.filter(x=>x!=null).length;
+const mxi=(a,k)=>{let b=0;for(let i=0;i<k;i++)if(a[i]!=null&&(a[b]==null||a[i]>a[b]))b=i;return b};
+
+/* ---------- saved chart settings (this browser only) ---------- */
+const CK='fs.sched.cfg';let CFG={type:{},hid:{},labels:false,range:'all'};
+try{Object.assign(CFG,JSON.parse(localStorage.getItem(CK))||{})}catch(e){}
+const save=()=>{try{localStorage.setItem(CK,JSON.stringify(CFG))}catch(e){}};
+const Kf=k=>CFG.range==='ytd'?Math.max(k,1):12;
+
+/* ---------- data (sample values; replaced by the live sheet when a link is saved) ---------- */
+let A=[.004,.003,.002,.003,.006,.007,.003,.007,.016,.005,.003,.007];
+let B=[.002,.004,.006,.002,.001,.006,null,null,null,null,null,null];
+let mode='err',n,last,A_ytd,B_ytd,A_full;
+function recompute(){n=cnt(B);last=n-1;A_ytd=av(A.slice(0,n));B_ytd=av(B.slice(0,n));A_full=av(A)}recompute();
+let D26={cap:[6722,7547,8856,9846,9187,8972,9306,9321,8532,7955,8163,7977],res:[194,388,273,286,344,291,111,64,106,150,128,199],dyn:[128,269,240,230,255,217,66,49,61,101,71,131],red:[66,119,32,56,90,74,45,15,45,49,57,68],pct:[34.02,30.67,12.09,19.58,25.87,25.43,40.54,23.44,42.45,32.67,44.53,34.17]};
+let D27={cap:pad([9945,11486,11339,10862,10282,10596,9381]),res:pad([303,461,419,598,601,349,113]),dyn:pad([234,325,357,452,457,276,72]),red:pad([69,136,62,147,144,74,40]),pct:pad([22.88,29.50,14.80,24.41,23.96,20.92,35.91])};
+let n2=7,T2={red27:673,pct27:23.59};
+/* inter-state: revenue loss % (sample from sheet) */
+let I26={fc:pad([1.83,6.09,16.91,13.19]),dyn:pad([1.38,4.65,9.44,9.53]),pct:pad([24.59,23.65,44.18,27.75]),cap:pad([])};
+let I27={fc:pad([5.55,1.75,3.91,5.38]),dyn:pad([5.60,1.48,3.46,3.72]),pct:pad([-0.90,15.43,11.51,30.86]),cap:pad([])};
+let n3=4,T3={};
+
+/* ---------- drawing helpers ---------- */
+function el(t,a,p){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e}
+function tipShow(e,h){tip.innerHTML=h;tip.style.display='block';tip.style.left=Math.min(e.clientX+14,innerWidth-200)+'px';tip.style.top=e.clientY+14+'px'}
+function tipHide(){tip.style.display='none'}
+const trow=(i,ser,f)=>`<b>${M[i]}</b>`+ser.map(q=>`<br><span style="color:${q.c}">●</span> ${q.n}: ${q.d[i]==null?'—':f(q.d[i])}`).join('');
+function csvOut(id,ser,K){
+  let s='Month,'+ser.map(q=>q.n).join(',')+'\n';
+  for(let i=0;i<K;i++)s+=M[i]+','+ser.map(q=>q.d[i]==null?'':q.d[i]).join(',')+'\n';
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([s],{type:'text/csv'}));a.download=id+'.csv';a.click();
+}
+/* one configurable chart: line / bar / area, clickable legend, CSV, labels, negative values */
+function chart(id,o){
+  const c=document.getElementById(id),K=o.K,type=CFG.type[id]||o.def||'line',f=o.f;
+  const ser=o.ser.map(q=>({n:q.n,c:q.c,d:q.d.slice(0,K),off:!!CFG.hid[id+q.n]})),vis=ser.filter(q=>!q.off);
+  c.innerHTML='';
+  const tb=document.createElement('div');tb.className='tb';
+  tb.innerHTML=`<span class="lg mono">${ser.map(q=>`<a data-s="${q.n}" class="${q.off?'off':''}"><i style="background:${q.c}"></i>${q.n}</a>`).join('')}</span><span class="ty mono">${['line','bar','area'].map(t=>`<button data-t="${t}" class="${t===type?'on':''}">${t}</button>`).join('')}<button data-csv>CSV</button></span>`;
+  c.appendChild(tb);
+  tb.querySelectorAll('[data-s]').forEach(a=>a.onclick=()=>{const k=id+a.dataset.s;CFG.hid[k]=!CFG.hid[k];save();render()});
+  tb.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{CFG.type[id]=b.dataset.t;save();render()});
+  tb.querySelector('[data-csv]').onclick=()=>csvOut(id,ser,K);
+  const W=800,H=300,l=72,r=16,t=16,bt=34,svg=el('svg',{viewBox:`0 0 ${W} ${H}`});
+  const all=vis.flatMap(q=>q.d).filter(x=>x!=null);
+  let lo=all.length?Math.min(...all):0,hi=all.length?Math.max(...all):1;
+  const flat=type!=='line'||o.zero;
+  if(flat){lo=Math.min(lo,0);hi=Math.max(hi,0)}
+  if(hi===lo)hi=lo+1;
+  const p=(hi-lo)*.12;hi+=p;if(lo<0||!flat)lo-=p;
+  const bw=(W-l-r)/K,cx=i=>l+bw*(i+.5),Y=v=>t+(H-t-bt)*(1-(v-lo)/(hi-lo)),base=Y(lo<0?0:lo);
+  for(let k=0;k<=4;k++){const v=lo+(hi-lo)*k/4,y=Y(v);
+    el('line',{x1:l,x2:W-r,y1:y,y2:y,stroke:'rgba(255,255,255,.07)'},svg);
+    el('text',{x:l-8,y:y+4,'text-anchor':'end'},svg).textContent=f(v)}
+  if(lo<0)el('line',{x1:l,x2:W-r,y1:Y(0),y2:Y(0),stroke:'rgba(255,255,255,.35)'},svg);
+  for(let i=0;i<K;i++)el('text',{x:cx(i),y:H-10,'text-anchor':'middle'},svg).textContent=M[i];
+  const defs=el('defs',{},svg);
+  vis.forEach((q,si)=>{
+    if(type==='bar'){const w=bw*.72/vis.length;
+      q.d.forEach((x,i)=>{if(x==null)return;const yv=Y(x),y=Math.min(yv,base);
+        el('rect',{x:cx(i)-bw*.36+w*si,y,width:Math.max(w-2,1),height:Math.max(Math.abs(base-yv),1.5),rx:3,fill:q.c},svg);
+        if(CFG.labels)el('text',{x:cx(i)-bw*.36+w*si+(w-2)/2,y:x>=0?y-5:y+Math.abs(base-yv)+12,'text-anchor':'middle',class:'v'},svg).textContent=f(x)});
+      return}
+    let seg=[],segs=[seg];q.d.forEach((x,i)=>{if(x==null){if(seg.length)segs.push(seg=[]);return}seg.push([cx(i),Y(x)])});
+    if(type==='area'){const g=el('linearGradient',{id:`g${id}${si}`,x1:0,x2:0,y1:0,y2:1},defs);
+      el('stop',{offset:'0%','stop-color':q.c,'stop-opacity':.3},g);el('stop',{offset:'100%','stop-color':q.c,'stop-opacity':0},g);
+      segs.filter(s=>s.length).forEach(s=>el('path',{d:'M'+s.map(a=>a.join(',')).join('L')+`L${s[s.length-1][0]},${base}L${s[0][0]},${base}Z`,fill:`url(#g${id}${si})`},svg))}
+    segs.filter(s=>s.length).forEach(s=>el('path',{d:'M'+s.map(a=>a.join(',')).join('L'),fill:'none',stroke:q.c,'stroke-width':2.5,'stroke-linejoin':'round'},svg));
+    q.d.forEach((x,i)=>{if(x==null)return;el('circle',{cx:cx(i),cy:Y(x),r:4,fill:'#080b19',stroke:q.c,'stroke-width':2},svg);
+      if(CFG.labels)el('text',{x:cx(i),y:Y(x)+(si%2?-10:16),'text-anchor':'middle',class:'v'},svg).textContent=f(x)})});
+  for(let i=0;i<K;i++){const h=el('rect',{x:l+bw*i,y:t,width:bw,height:H-t-bt,fill:'transparent'},svg);
+    h.onmousemove=e=>tipShow(e,trow(i,vis,f));h.onmouseleave=tipHide}
+  c.appendChild(svg);
+}
+
+/* ---------- tab 1: scheduling accuracy ---------- */
+const val=x=>x==null?null:(mode==='err'?x:100-x);
+const fmt=x=>x.toFixed(3)+'%';
+const better=(a,b)=>mode==='err'?b<a:b>a;
+const row=i=>{const a=val(A[i]),b=val(B[i]);return `<b>${M[i]}</b><br>FY 26: ${fmt(a)}<br>FY 27: ${b==null?'—':fmt(b)}`};
+function kpis(){
+  const show=x=>x==null?'—':mode==='err'?fmt(x):fmt(100-x);
+  if(!n){document.getElementById('kpis').innerHTML='<div class="kpi"><small>FY 27</small><b>—</b><em>No months reported yet</em></div>';document.getElementById('hl').innerHTML='';return}
+  const imp=(A_ytd-B_ytd)/A_ytd*100;
+  let bi=0;B.forEach((x,i)=>{if(x!=null&&x<B[bi])bi=i});
+  document.getElementById('kpis').innerHTML=`
+   <div class="kpi"><small>FY 27 YTD avg ${mode==='err'?'error':'accuracy'}</small><b>${show(B_ytd)}</b><em>${M[0]}–${M[last]} · ${n} months</em></div>
+   <div class="kpi"><small>FY 26 same period</small><b>${show(A_ytd)}</b><em>${M[0]}–${M[last]}</em></div>
+   <div class="kpi"><small>Error reduction YTD</small><b class="${imp>=0?'good':'warn'}">${imp>=0?'↓':'↑'} ${Math.abs(imp).toFixed(0)}<span>%</span></b><em>FY 27 vs FY 26, same months</em></div>
+   <div class="kpi"><small>FY 26 full-year avg</small><b>${show(A_full)}</b><em>12 months</em></div>`;
+  let w=0;A.forEach((x,i)=>{if(x>A[w])w=i});
+  let k=0;for(let i=0;i<n;i++)if(B[i]<A[i])k++;
+  document.getElementById('hl').innerHTML=`
+   <li><small>Best month · FY 27</small><strong class="good">${M[bi]} · ${show(B[bi])}</strong><span>Lowest error this year</span></li>
+   <li><small>Peak error · FY 26</small><strong class="warn">${M[w]} · ${show(A[w])}</strong><span>Highest in the last year</span></li>
+   <li><small>Months improved</small><strong>${k} of ${n}</strong><span>FY 27 better than FY 26</span></li>
+   <li><small>FY 27 latest · ${M[last]}</small><strong>${show(B[last])}</strong><span>vs ${show(A[last])} in FY 26</span></li>`;
+}
+function delta(){
+  const W=800,H=260,l=64,r=16,t=16,bt=34,svg=el('svg',{viewBox:`0 0 ${W} ${H}`}),c=document.getElementById('c2');
+  c.innerHTML='';if(!n)return;
+  const d=[];for(let i=0;i<n;i++)d.push(val(B[i])-val(A[i]));
+  const m=Math.max(...d.map(Math.abs))*1.2||.001,mid=t+(H-t-bt)/2,sc=(H-t-bt)/2/m;
+  [-1,0,1].forEach(k=>{const y=mid-k*m*sc;el('line',{x1:l,x2:W-r,y1:y,y2:y,stroke:k?'rgba(255,255,255,.07)':'rgba(255,255,255,.3)'},svg);
+    el('text',{x:l-8,y:y+4,'text-anchor':'end'},svg).textContent=(k>0?'+':k<0?'−':'')+Math.abs(k*m).toFixed(3)+'%'});
+  const bw=(W-l-r)/n;
+  d.forEach((x,i)=>{const ok=better(val(A[i]),val(B[i])),h=Math.max(Math.abs(x)*sc,2),cx=l+bw*i+bw/2,y=x>=0?mid-h:mid;
+    const rc=el('rect',{x:cx-bw*.28,y,width:bw*.56,height:h,rx:4,fill:ok?'#d9fe51':'#ff6b8a'},svg);
+    el('text',{x:cx,y:H-10,'text-anchor':'middle'},svg).textContent=M[i];
+    if(CFG.labels)el('text',{x:cx,y:x>=0?y-6:y+h+13,'text-anchor':'middle',class:'v'},svg).textContent=(x>0?'+':'')+x.toFixed(3);
+    rc.onmousemove=e=>tipShow(e,row(i)+`<br>Change: ${x>0?'+':''}${x.toFixed(3)} pts`);rc.onmouseleave=tipHide});
+  c.appendChild(svg);
+  document.getElementById('t2').textContent=mode==='err'?' · below zero = fewer errors':' · above zero = higher accuracy';
+}
+function render1(){
+  document.getElementById('t1').innerHTML=(mode==='err'?'Monthly error %':'Monthly accuracy %')+'<span>FY 26 vs FY 27</span>';
+  kpis();
+  chart('c1',{ser:[{n:'FY 26',c:'#8348e8',d:A.map(val)},{n:'FY 27',c:'#d9fe51',d:B.map(val)}],f:fmt,K:Kf(n),def:'line',zero:mode==='err'});
+  delta();
+}
+
+/* ---------- tab 2: intra-state ---------- */
+let fy=26;
+function render2(){
+  const r27=D27.res.slice(0,n2),d27=D27.dyn.slice(0,n2);
+  const red27=T2.red27,pct27=T2.pct27,red26=sm(D26.red,n2),pct26=(sm(D26.res,n2)-sm(D26.dyn,n2))/sm(D26.res,n2)*100,up=(red27-red26)/red26*100,K=Kf(n2);
+  document.getElementById('kpis2').innerHTML=`
+   <div class="kpi"><small>FY 27 YTD DSM reduction</small><b>Rs ${nf(red27)}<span> lakhs</span></b><em class="good">↑ ${up.toFixed(0)}% vs Rs ${nf(red26)} L same period FY 26</em></div>
+   <div class="kpi"><small>DSM reduction % · FY 27 YTD</small><b>${pc(pct27)}</b><em class="${pct27>=pct26?'good':'warn'}">${pct27>=pct26?'↑':'↓'} vs ${pc(pct26)} same period FY 26</em></div>
+   <div class="kpi"><small>FY 27 YTD DSM cost</small><b>Rs ${nf(sm(d27,n2))}<span> L</span></b><em>DYN_FC · vs RES_FC Rs ${nf(sm(r27,n2))} L</em></div>
+   <div class="kpi"><small>Capacity · ${M[n2-1]} FY 27</small><b>${nf(D27.cap[n2-1])}<span> MW</span></b><em>vs ${nf(D26.cap[n2-1])} MW in ${M[n2-1]} FY 26</em></div>`;
+  const b27=mxi(D27.pct,n2),b26=mxi(D26.pct,12),r=mxi(D27.red,n2),c=mxi(D27.cap,n2);
+  document.getElementById('hl2').innerHTML=`
+   <li><small>Best reduction % · FY 27</small><strong class="good">${M[b27]} · ${pc(D27.pct[b27])}</strong><span>Highest in the year so far</span></li>
+   <li><small>Best reduction % · FY 26</small><strong>${M[b26]} · ${pc(D26.pct[b26])}</strong><span>Peak of last year</span></li>
+   <li><small>Biggest saving · FY 27</small><strong class="good">${M[r]} · Rs ${nf(D27.red[r])} L</strong><span>vs Rs ${nf(D26.red[r])} L in FY 26</span></li>
+   <li><small>Peak capacity · FY 27</small><strong>${M[c]} · ${nf(D27.cap[c])} MW</strong><span>vs ${nf(D26.cap[c])} MW in ${M[c]} FY 26</span></li>`;
+  const two=(a,b)=>[{n:'FY 26',c:'#8348e8',d:a},{n:'FY 27',c:'#d9fe51',d:b}],D=fy===26?D26:D27;
+  chart('e1',{ser:two(D26.pct,D27.pct),f:x=>x.toFixed(1)+'%',K,def:'line',zero:true});
+  chart('e2',{ser:[{n:'RES_FC',c:'#8348e8',d:D.res},{n:'DYN_FC',c:'#d9fe51',d:D.dyn}],f:nf,K,def:'bar'});
+  chart('e3',{ser:two(D26.red,D27.red),f:nf,K,def:'bar'});
+  chart('e4',{ser:two(D26.cap,D27.cap),f:nf,K,def:'line'});
+}
+
+/* ---------- tab 3: inter-state (revenue loss %) ---------- */
+let fy3=26;
+const rd=o=>o.fc.map((x,i)=>x==null||o.dyn[i]==null?null:x-o.dyn[i]);
+function render3(){
+  const K=Kf(n3),R26=rd(I26),R27=rd(I27),f2=x=>x==null?'—':x.toFixed(2)+'%';
+  const hasCap=cnt(I27.cap)+cnt(I26.cap)>0;let ci=0;I27.cap.forEach((x,i)=>{if(x!=null)ci=i});
+  const capKpi=hasCap?`<div class="kpi"><small>Capacity · ${M[ci]} FY 27</small><b>${nf(I27.cap[ci])}<span> MW</span></b><em>vs ${nf(I26.cap[ci])} MW in ${M[ci]} FY 26</em></div>`:'';
+  document.getElementById('capP').hidden=!hasCap;
+  const fc27=T3.fc27??av(I27.fc.slice(0,n3)),dyn27=T3.dyn27??av(I27.dyn.slice(0,n3)),
+        red27=T3.pct27??(fc27?(fc27-dyn27)/fc27*100:null);
+  const fc26=av(I26.fc.slice(0,n3)),dyn26=av(I26.dyn.slice(0,n3)),red26=fc26?(fc26-dyn26)/fc26*100:null;
+  const fy26full=T3.pct26??(()=>{const a=av(I26.fc),b=av(I26.dyn);return a?(a-b)/a*100:null})();
+  document.getElementById('kpis3').innerHTML=`
+   <div class="kpi"><small>FY 27 YTD Final Fc</small><b>${f2(fc27)}</b><em>Revenue loss % · vs ${f2(fc26)} same period FY 26</em></div>
+   <div class="kpi"><small>FY 27 YTD DYN SCH</small><b>${f2(dyn27)}</b><em class="${dyn27<=dyn26?'good':'warn'}">${dyn27<=dyn26?'↓':'↑'} vs ${f2(dyn26)} same period FY 26</em></div>
+   <div class="kpi"><small>Revenue loss reduction · FY 27 YTD</small><b class="${red27>=red26?'good':'warn'}">${f2(red27)}</b><em>vs ${f2(red26)} same period FY 26</em></div>
+   <div class="kpi"><small>FY 26 reduction</small><b>${f2(fy26full)}</b><em>${cnt(I26.fc)} months reported</em></div>${capKpi}`;
+  const b27=mxi(I27.pct,n3),b26=mxi(I26.pct,12),r=mxi(R27,n3);
+  let worse=0,imp=0;for(let i=0;i<n3;i++){if(I27.pct[i]<0)worse++;if(I26.pct[i]!=null&&I27.pct[i]>I26.pct[i])imp++}
+  document.getElementById('hl3').innerHTML=`
+   <li><small>Best reduction % · FY 27</small><strong class="good">${M[b27]} · ${f2(I27.pct[b27])}</strong><span>Highest in the year so far</span></li>
+   <li><small>Best reduction % · FY 26</small><strong>${M[b26]} · ${f2(I26.pct[b26])}</strong><span>Peak of last year</span></li>
+   <li><small>Biggest loss avoided · FY 27</small><strong class="good">${M[r]} · ${R27[r]==null?'—':R27[r].toFixed(2)} pts</strong><span>vs ${R26[r]==null?'—':R26[r].toFixed(2)} pts in FY 26</span></li>
+   <li><small>Months where DYN SCH was worse</small><strong class="${worse?'warn':''}">${worse} of ${n3}</strong><span>${imp} months ahead of FY 26 reduction</span></li>`;
+  const two=(a,b)=>[{n:'FY 26',c:'#8348e8',d:a},{n:'FY 27',c:'#d9fe51',d:b}],D=fy3===26?I26:I27;
+  chart('f1',{ser:two(I26.pct,I27.pct),f:x=>x.toFixed(1)+'%',K,def:'line'});
+  chart('f2',{ser:[{n:'Final Fc',c:'#8348e8',d:D.fc},{n:'DYN SCH',c:'#d9fe51',d:D.dyn}],f:f2,K,def:'bar'});
+  chart('f3',{ser:two(R26,R27),f:x=>x.toFixed(1),K,def:'bar'});
+  chart('f4',{ser:two(I26.dyn,I27.dyn),f:f2,K,def:'line'});
+  if(hasCap)chart('f5',{ser:two(I26.cap,I27.cap),f:nf,K,def:'line'});
+}
+
+/* ---------- controls ---------- */
+let tab=1;
+function render(){
+  document.getElementById('lab').classList.toggle('on',CFG.labels);
+  document.getElementById('rng').classList.toggle('on',CFG.range==='ytd');
+  if(tab===2)render2();else if(tab===3)render3();else render1();
+}
+document.querySelectorAll('#p1 .pill').forEach(b=>b.onclick=()=>{mode=b.dataset.m;document.querySelectorAll('#p1 .pill').forEach(x=>x.classList.toggle('on',x===b));render()});
+document.querySelectorAll('[data-fy]').forEach(b=>b.onclick=()=>{fy=+b.dataset.fy;document.querySelectorAll('[data-fy]').forEach(x=>x.classList.toggle('on',x===b));render()});
+document.querySelectorAll('[data-fy3]').forEach(b=>b.onclick=()=>{fy3=+b.dataset.fy3;document.querySelectorAll('[data-fy3]').forEach(x=>x.classList.toggle('on',x===b));render()});
+document.querySelectorAll('.tab[data-t]').forEach(b=>b.onclick=()=>{tab=+b.dataset.t;
+  document.querySelectorAll('.tab[data-t]').forEach(x=>x.classList.toggle('on',x===b));
+  ['d1','d2','d3'].forEach((id,i)=>document.getElementById(id).hidden=tab!==i+1);
+  document.getElementById('p1').style.display=tab===1?'contents':'none';render()});
+document.getElementById('lab').onclick=()=>{CFG.labels=!CFG.labels;save();render()};
+document.getElementById('rng').onclick=()=>{CFG.range=CFG.range==='ytd'?'all':'ytd';save();render()};
+document.getElementById('reset').onclick=()=>{CFG={type:{},hid:{},labels:false,range:'all'};save();render()};
+
+/* ---------- live data: published Google Sheet link saved from the home page ---------- */
+function getSrc(){try{const s=JSON.parse(localStorage.getItem('fs.sched.source'));return s&&s.base?s:null}catch(e){return null}}
+function csv(t){const rows=[];let r=[],c='',q=false;
+  for(let i=0;i<t.length;i++){const ch=t[i];
+    if(q){if(ch==='"'){if(t[i+1]==='"'){c+='"';i++}else q=false}else c+=ch}
+    else if(ch==='"')q=true;else if(ch===','){r.push(c);c=''}
+    else if(ch==='\n'||ch==='\r'){if(ch==='\r'&&t[i+1]==='\n')i++;r.push(c);rows.push(r);r=[];c=''}else c+=ch}
+  if(c!==''||r.length){r.push(c);rows.push(r)}return rows}
+const num=v=>{if(v==null)return null;v=String(v).replace(/[%,\s]/g,'');return v===''||isNaN(+v)?null:+v};
+const MN=['april','may','june','july','august','september','october','november','december','january','february','march'];
+function table(rows){const data=MN.map(()=>null);let total=null;
+  rows.forEach(r=>{const k=MN.indexOf((r[0]||'').trim().toLowerCase());
+    if(k>=0)data[k]=r;else if(!(r[0]||'').trim()&&r.slice(1).some(x=>num(x)!=null)&&data.some(Boolean))total=r});
+  return{data,total,rows}}
+/* find columns by header text (two header rows: FY label + metric name), so added columns such as Capacity are picked up */
+function hmap(rows){
+  const h0=rows[0]||[],h1=rows[1]||[],m={26:{},27:{}};let fy='';
+  for(let j=1;j<Math.max(h0.length,h1.length);j++){
+    const a=(h0[j]||'').trim();if(a)fy=a;
+    const t=(a+' '+(h1[j]||'')).toLowerCase(),y=/26/.test(t)?26:/27/.test(t)?27:/26/.test(fy)?26:/27/.test(fy)?27:0;
+    if(!y)continue;
+    const k=/capacity|\bmw\b/.test(t)?'cap':/reduction/.test(t)?'pct':/dyn/.test(t)?'dyn':/final|fc|forecast/.test(t)?'fc':null;
+    if(k&&m[y][k]==null)m[y][k]=j}
+  return m}
+const col=(t,j)=>t.data.map(r=>r?num(r[j]):null);
+async function get(src,g){const r=await fetch(src.base+g+'&_='+Date.now());if(!r.ok)throw new Error(g);return table(csv(await r.text()))}
+async function load(){
+  const live=document.getElementById('live'),st=document.getElementById('syncT'),src=getSrc();
+  document.getElementById('nolink').hidden=!!src;
+  if(!src){live.textContent='● SAMPLE';live.classList.add('off');st.textContent='no data link · showing sample data';render();return}
+  const g=src.gids||{};
+  try{
+    const [a,b,c]=await Promise.all([get(src,g.acc||'0'),get(src,g.intra||'441244502'),get(src,g.inter||'224697090')]);
+    A=col(a,1);B=col(a,2);recompute();
+    D26={cap:col(b,1),res:col(b,2),dyn:col(b,3),red:col(b,4),pct:col(b,5)};
+    D27={cap:col(b,6),res:col(b,7),dyn:col(b,8),red:col(b,9),pct:col(b,10)};
+    n2=cnt(D27.res);
+    const bt=b.total;
+    T2=bt?{red27:num(bt[9])??sm(D27.red,n2),pct27:num(bt[10])??((sm(D27.res,n2)-sm(D27.dyn,n2))/sm(D27.res,n2)*100)}
+         :{red27:sm(D27.red,n2),pct27:(sm(D27.res,n2)-sm(D27.dyn,n2))/sm(D27.res,n2)*100};
+    /* inter-state columns: Month | FY26 Final Fc, DYN SCH, Reduction % | FY27 Final Fc, DYN SCH, Reduction % */
+    const hm=hmap(c.rows),ix=(y,k,fb)=>hm[y][k]??fb,cap=y=>hm[y].cap!=null?col(c,hm[y].cap):pad([]);
+    I26={fc:col(c,ix(26,'fc',1)),dyn:col(c,ix(26,'dyn',2)),pct:col(c,ix(26,'pct',3)),cap:cap(26)};
+    I27={fc:col(c,ix(27,'fc',4)),dyn:col(c,ix(27,'dyn',5)),pct:col(c,ix(27,'pct',6)),cap:cap(27)};
+    n3=cnt(I27.fc);
+    const ct=c.total;
+    T3=ct?{fc27:num(ct[ix(27,'fc',4)]),dyn27:num(ct[ix(27,'dyn',5)]),pct27:num(ct[ix(27,'pct',6)]),pct26:num(ct[ix(26,'pct',3)])}:{};
+    live.textContent='● LIVE';live.classList.remove('off');
+    st.textContent='last synced: '+new Date().toLocaleTimeString('en-GB');
+  }catch(e){
+    live.textContent='● OFFLINE';live.classList.add('off');
+    st.textContent='sheet unreachable · showing saved data';
+  }
+  render();
+}
+document.getElementById('refresh').onclick=e=>{e.preventDefault();document.getElementById('syncT').textContent='syncing…';load()};
+render();load();setInterval(load,300000);
+</script>
+</body>
+</html>
