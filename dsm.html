@@ -1,0 +1,1004 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>DSM Performance &amp; Market Benchmark · REconnect energy</title>
+<link rel="icon" href="re-logo.png" />
+<style>
+:root{--bg:#080b19;--card:#0d1225;--line:rgba(255,255,255,.08);--purple:#8348e8;--lime:#d9fe51;--bad:#ff6b8a;--text:#f2f3f8;--text-2:#9aa0b8;--ctx:#4a5172}
+*{box-sizing:border-box}html,body{margin:0}
+body{background:var(--bg);color:var(--text);font-family:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.mono{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+.wrap{max-width:1180px;margin:0 auto;padding:1.5rem 1.25rem 3rem}
+.back{color:var(--text-2);text-decoration:none;font-size:.85rem}.back:hover{color:var(--text)}
+.head{display:flex;align-items:center;gap:16px;margin:1rem 0;padding-bottom:1.25rem;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.tile{width:56px;height:56px;border-radius:14px;background:rgba(131,72,232,.16);color:#b896ff;display:flex;align-items:center;justify-content:center;flex:none}
+.head h1{margin:0;font-size:1.7rem;font-weight:600}.head p{margin:2px 0 0;color:var(--text-2);font-size:.9rem}
+.sync{margin-left:auto;display:flex;flex-direction:column;align-items:flex-end;gap:4px;font-size:.75rem;color:var(--text-2)}.sync a{color:var(--text-2)}.sync a:hover{color:var(--text)}
+.live{padding:.3rem .8rem;border:1px solid rgba(217,254,81,.35);border-radius:999px;color:var(--lime)}.live.off{color:var(--bad);border-color:rgba(255,107,138,.4)}.live.saved{color:var(--text-2);border-color:var(--line)}
+.tabs,.ctrl{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:1rem 0}
+#tabs{display:block}
+.nv{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:.45rem 0}
+.nv .lbl{color:var(--text-2);font-size:.8rem;min-width:56px}
+.tab,.pill{padding:.6rem 1.1rem;border-radius:12px;border:1px solid var(--line);background:transparent;color:var(--text-2);font:inherit;font-size:.9rem;cursor:pointer}
+.tab.on,.pill.on{background:var(--purple);border-color:var(--purple);color:#fff}
+.tab small{font-size:.7rem;margin-left:6px;opacity:.8}
+.pill{border-radius:999px;padding:.4rem .9rem;font-size:.85rem}
+.bw{display:inline-flex;align-items:center;gap:8px;margin-left:8px}
+.selx{background:#0d1225;color:var(--text);border:1px solid var(--line);border-radius:999px;padding:.4rem .8rem;font:inherit;font-size:.85rem}
+.pill.yr{min-width:64px}
+.ctrl .lbl{color:var(--text-2);font-size:.8rem;margin-right:2px}
+.sw{margin-left:auto;display:flex;align-items:center;gap:8px;color:var(--text-2);font-size:.8rem;cursor:pointer;user-select:none}
+.sw i{width:38px;height:20px;border-radius:99px;background:#1b2140;position:relative;transition:.15s}
+.sw i:after{content:"";position:absolute;top:3px;left:3px;width:14px;height:14px;border-radius:50%;background:#8b8fb0;transition:.15s}
+.sw.on i{background:var(--purple)}.sw.on i:after{left:21px;background:#fff}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px}
+#bmKpis{grid-template-columns:repeat(auto-fit,minmax(165px,1fr))}
+.kpi{background:var(--card);border:1px solid var(--line);border-left:3px solid var(--purple);border-radius:16px;padding:1rem 1.2rem}
+.kpi small{display:block;color:var(--text-2);font-size:.72rem;letter-spacing:.08em;text-transform:uppercase}
+.kpi b{display:block;font-size:1.9rem;font-weight:600;margin:.35rem 0 .15rem}.kpi b span{font-size:.9rem;color:var(--text-2);font-weight:400}
+.kpi em{font-style:normal;font-size:.78rem;color:var(--text-2)}.good{color:var(--lime)!important}.warn{color:var(--bad)!important}
+.chip{display:inline-block;padding:.1rem .45rem;border-radius:6px;font-size:.75rem;margin-left:4px}
+.chip.good{background:rgba(217,254,81,.12)}.chip.warn{background:rgba(255,107,138,.12)}
+.grid{display:grid;grid-template-columns:2fr 1fr;gap:14px;margin-top:14px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px;align-items:stretch}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:1.1rem 1.2rem;min-width:0}
+.panel h2{margin:0 0 .2rem;font-size:1rem;font-weight:600}.panel h2 span{color:var(--text-2);font-size:.8rem;font-weight:400;margin-left:6px}
+.ph{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.ph h2{margin:0}
+.seg{margin-left:auto;display:inline-flex;border:1px solid var(--line);border-radius:999px;padding:2px}
+.seg button{border:0;background:transparent;color:var(--text-2);font:inherit;font-size:.78rem;padding:.3rem .8rem;border-radius:999px;cursor:pointer}
+.seg button.on{background:var(--purple);color:#fff}
+.panel .sub{margin:.15rem 0 .4rem;color:var(--text-2);font-size:.8rem;line-height:1.45}
+.legend{display:flex;gap:16px;font-size:.8rem;color:var(--text-2);margin:.5rem 0;flex-wrap:wrap}.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px}
+.legend i.dash{height:2px;width:14px;border-radius:0;vertical-align:middle;background:repeating-linear-gradient(90deg,var(--ctx) 0 4px,transparent 4px 7px)}
+.full{grid-column:1/-1}svg{width:100%;height:auto;display:block;overflow:visible}
+svg text{fill:#8b90ab;font-size:11px;font-family:ui-monospace,Menlo,monospace}svg .v{fill:#f2f3f8;font-size:10px}
+.ins{list-style:none;margin:.6rem 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:10px}
+.ins li{padding:.7rem .85rem;border:1px solid var(--line);border-left:3px solid var(--ctx);border-radius:12px;background:rgba(255,255,255,.02);font-size:.84rem;line-height:1.5;color:#cfd2e2}
+.ins li.g{border-left-color:var(--lime)}.ins li.b{border-left-color:var(--bad)}.ins li.p{border-left-color:var(--purple)}
+.ins small{display:block;color:var(--text-2);font-size:.7rem;letter-spacing:.06em;text-transform:uppercase;margin-bottom:2px}
+.ins b{color:var(--text);font-weight:600}
+.scale{display:flex;align-items:center;gap:8px;font-size:.75rem;color:var(--text-2);margin:.5rem 0}
+.scale i{display:inline-block;width:140px;height:8px;border-radius:4px;background:linear-gradient(90deg,#161c38,#8348e8,#d9fe51)}
+.tw{overflow-x:auto;margin-top:.5rem}
+table.mt{width:100%;border-collapse:collapse;font-size:.82rem}
+.mt th,.mt td{padding:.55rem .7rem;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
+.mt th{color:var(--text-2);font-weight:500;font-size:.75rem;letter-spacing:.04em}
+.mt th:first-child,.mt td:first-child{text-align:left}
+.mt tr.tot td{font-weight:600;border-top:1px solid rgba(255,255,255,.2);border-bottom:0}
+.mt td.sel{color:var(--text)}.mt td.dim{color:var(--text-2)}
+.bar{display:inline-block;height:6px;border-radius:3px;background:var(--purple);vertical-align:middle;margin-right:6px}
+.note{margin-top:14px;color:var(--text-2);font-size:.78rem}
+.warnbox{margin:1rem 0;padding:.8rem 1rem;border:1px solid rgba(255,107,138,.45);background:rgba(255,107,138,.08);color:#ffc2cf;border-radius:12px;font-size:.85rem;line-height:1.5}
+.soon{background:var(--card);border:1px dashed rgba(139,78,235,.45);border-radius:16px;padding:2.5rem 1.5rem;text-align:center;color:var(--text-2)}
+.soon h2{color:var(--text);font-size:1.1rem;font-weight:600;margin:0 0 .4rem}.soon p{margin:0;font-size:.85rem}
+.bmM{font-style:normal}.pill:disabled{opacity:.45;cursor:not-allowed}
+.sync .links{display:flex;gap:12px}.sync #srcUsed{opacity:.8}
+.modal{position:fixed;inset:0;background:rgba(4,6,15,.72);display:flex;align-items:flex-start;justify-content:center;padding:10vh 1rem;z-index:20}
+.modal[hidden]{display:none}
+.dlg{width:min(620px,100%);background:var(--card);border:1px solid rgba(131,72,232,.45);border-radius:16px;padding:1.3rem 1.4rem;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+.dlg h2{margin:0 0 .3rem;font-size:1.1rem;font-weight:600}.dlg p{margin:.3rem 0;color:var(--text-2);font-size:.84rem;line-height:1.5}
+.dlg label{display:block;margin:.9rem 0 .35rem;font-size:.78rem;color:var(--text-2)}
+.dlg input{width:100%;background:#080b19;color:var(--text);border:1px solid var(--line);border-radius:10px;padding:.65rem .8rem;font:inherit;font-size:.82rem}
+.dlg input:focus{outline:2px solid var(--purple);outline-offset:1px}
+.dlg .row{display:flex;gap:10px;flex-wrap:wrap;margin-top:1rem}
+.dlg .btn{padding:.55rem 1rem;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--text);font:inherit;font-size:.85rem;cursor:pointer}
+.dlg .btn.pri{background:var(--purple);border-color:var(--purple);color:#fff}.dlg .btn:disabled{opacity:.5;cursor:default}
+.dlg .cur{font-size:.75rem;word-break:break-all;background:rgba(255,255,255,.03);border:1px solid var(--line);border-radius:10px;padding:.55rem .7rem;margin-top:.3rem;color:#cfd2e2}
+.dlg .msg{min-height:1.2em;margin-top:.7rem;font-size:.82rem}
+#tip{position:fixed;pointer-events:none;background:#141a33;border:1px solid rgba(131,72,232,.5);border-radius:10px;padding:.5rem .7rem;font-size:.78rem;display:none;z-index:9;line-height:1.5}
+@media(max-width:860px){.grid,.grid2{grid-template-columns:1fr}.sync{margin-left:0;align-items:flex-start}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="index.html">← F&amp;S - Operations</a>
+  <div class="head">
+    <div class="tile"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"/><rect x="5" y="12" width="3.5" height="7" rx="1"/><rect x="10.25" y="7" width="3.5" height="12" rx="1"/><rect x="15.5" y="10" width="3.5" height="9" rx="1"/><path d="M3 6.5h18" stroke-dasharray="2.5 2.5"/></svg></div>
+    <div><h1>DSM Performance &amp; Market Benchmark</h1><p>F&amp;S · RES · <span id="ent">AP Wind</span></p></div>
+    <div class="sync mono"><span class="live saved" id="live">● SAVED DATA</span><span id="syncT">connecting…</span><span class="links"><a href="#" id="refresh">↻ refresh now</a><a href="#" id="srcBtn">⚙ data source</a></span><span id="srcUsed"></span></div>
+  </div>
+
+  <div class="soon" id="noLink" hidden><h2 id="noLinkT">No data link set</h2><p id="noLinkP">Paste the Apps Script web app link (ending in <span class="mono">/exec</span>) of your Google Sheet to load the dashboard. It is saved only in this browser.</p>
+    <p style="margin-top:1rem"><button class="pill on" id="noLinkBtn" type="button">⚙ Set data link</button></p></div>
+  <div class="tabs" id="tabs"></div>
+
+  <div id="d1">
+    <div class="ctrl">
+      <span class="lbl">Years</span><span id="years" style="display:contents"></span>
+      <span id="baseWrap" class="bw"><span class="lbl">Baseline</span><select id="base" class="selx" aria-label="Baseline year"></select></span>
+      <label class="sw mono" id="lab"><i></i>Data labels</label>
+    </div>
+
+    <div class="kpis" id="kpis"></div>
+
+    <div class="grid">
+      <div class="panel full"><div class="ph"><h2>Monthly DSM/MW<span id="t1"></span></h2><div class="seg" data-chart="dsm" role="group" aria-label="Chart type"><button class="on" data-v="line">Line</button><button data-v="bar">Bar</button></div></div>
+        <div class="legend" id="lgM"></div>
+        <div id="c1"></div></div>
+      <div class="panel full" id="insights"><h2>Key insights<span id="tIns"></span></h2><ul class="ins" id="ins"></ul></div>
+
+      <div class="panel full"><h2>What changed, month by month<span id="t2"></span></h2>
+        <p class="sub">Starts from the earlier year’s total, adds each month’s change, and ends at the newer year’s total. Lime bars brought DSM/MW down; red bars pushed it up.</p>
+        <div id="c2"></div></div>
+
+      <div class="panel full"><h2>Seasonality heatmap<span>DSM/MW by month · all years</span></h2>
+        <div class="scale"><span>Low</span><i></i><span>High DSM/MW</span></div>
+        <div id="c3"></div></div>
+    </div>
+
+    <div class="grid2">
+      <div class="panel"><h2>Cumulative DSM/MW<span>build-up through the year</span></h2>
+        <p class="sub">Shows how quickly each year accumulates DSM/MW. A steep climb means heavy months.</p>
+        <div class="legend" id="lgCum"></div>
+        <div id="c4"></div></div>
+      <div class="panel"><h2>Quarterly DSM/MW<span>all years</span></h2>
+        <p class="sub">Q1 Apr–Jun · Q2 Jul–Sep · Q3 Oct–Dec · Q4 Jan–Mar</p>
+        <div class="legend" id="lgQ"></div>
+        <div id="c5"></div></div>
+    </div>
+
+    <div class="grid">
+      <div class="panel full"><h2>Season split<span id="tSeason"></span></h2>
+        <div class="legend" id="lgSeason"></div>
+        <div id="c6"></div></div>
+      <div class="panel full"><div class="ph"><h2>Capacity<span id="t7"></span></h2><div class="seg" data-chart="cap" role="group" aria-label="Chart type"><button class="on" data-v="line">Line</button><button data-v="bar">Bar</button></div></div>
+        <div class="legend" id="lgCap"></div>
+        <div id="c7"></div></div>
+    </div>
+
+    <div class="grid"><div class="panel full"><h2>Monthly table<span id="t8"></span></h2>
+      <div class="tw"><table class="mt" id="mt"></table></div></div></div>
+
+    <p class="note mono">Source: <span id="srcTab">AP_WIND</span> tab · DSM/MW and Capacity (MW) as given in the sheet · Lower DSM/MW is better · <span id="noteSeason"></span> · If the newer year is part-reported, comparisons use the same months only.</p>
+  </div>
+
+  <div id="d2" hidden>
+    <div id="bmEmpty" class="soon"><h2>RES vs other QCAs</h2><p>Add a tab named like <b>BM_TG_SOLAR</b> (or <b>BM_SR_ISTS</b> for revenue loss %) to the sheet to see the benchmark here.</p><p id="bmDiag" class="mono" style="margin-top:.8rem;font-size:.78rem"></p></div>
+    <div id="bmBody" hidden>
+      <div id="bmWarn" class="warnbox" hidden></div>
+      <div class="ctrl">
+        <span class="lbl">Year</span><span id="bmYears" style="display:contents"></span>
+        <span id="bmMetWrap" class="bw" style="display:none"><span class="lbl">Metric</span><button class="pill" type="button" data-m="dsm">DSM/MW</button><button class="pill" type="button" data-m="pu">p/u</button></span>
+        <span id="bmCmpWrap" class="bw"><span class="lbl">Compare RES with</span><select id="bmCmp" class="selx" aria-label="Compare RES with"></select></span>
+        <label class="sw mono" id="bmLab"><i></i>Data labels</label>
+      </div>
+      <div class="kpis" id="bmKpis"></div>
+      <div class="grid">
+        <div class="panel full"><div class="ph"><h2>Monthly <em class="bmM">DSM/MW</em><span id="bt1"></span></h2><div class="seg" data-chart="bdsm" role="group" aria-label="Chart type"><button class="on" data-v="line">Line</button><button data-v="bar">Bar</button></div><div class="seg" id="bmShowSeg" style="display:none;margin-left:0"><button class="on" data-s="res">RES</button><button data-s="both">+ comparator</button></div></div>
+          <div class="legend" id="blg1"></div><div id="b1"></div></div>
+        <div class="panel full"><h2>Key insights</h2><ul class="ins" id="bIns"></ul></div>
+        <div class="panel full"><h2>Gap to other QCAs, month by month<span id="bt2"></span></h2>
+          <p class="sub" id="bSub2">RES <em class="bmM">DSM/MW</em> minus the others’. Lime bars: RES lower (better). Red bars: RES higher (worse).</p><div id="b2"></div></div>
+        <div class="panel full" id="rankPanel" hidden><h2>Ranking<span id="bt5r"></span></h2>
+          <p class="sub">Every entity’s average <em class="bmM">DSM/MW</em> per month, over the months all of them reported. Lowest is #1.</p><div id="b5"></div></div>
+        <div class="panel full"><h2>Average <em class="bmM">DSM/MW</em> per month, by year<span>click a year to add or remove it</span></h2>
+          <p class="sub" id="bt3"></p><div class="legend" id="blg3"></div><div id="b3"></div></div>
+        <div class="panel full" id="capPanel"><div class="ph"><h2>Capacity<span id="bt4"></span></h2><div class="seg" data-chart="bcap" role="group" aria-label="Chart type"><button class="on" data-v="line">Line</button><button data-v="bar">Bar</button></div></div>
+          <div class="legend" id="blg4"></div><div id="b4"></div></div>
+        <div class="panel full"><h2>Monthly table<span id="bt6"></span></h2><div class="tw"><table class="mt" id="bmt"></table></div></div>
+      </div>
+      <p class="note mono">Source: <span id="bmSrc"></span> tab · Lower <em class="bmM">DSM/MW</em> is better · Comparisons use the months both RES and the others have reported.</p>
+    </div>
+    <p class="note mono" id="skipped"></p>
+  </div>
+</div>
+<div id="tip" class="mono"></div>
+<div class="modal" id="srcModal" hidden role="dialog" aria-modal="true" aria-labelledby="srcTitle">
+  <div class="dlg">
+    <h2 id="srcTitle">Data source</h2>
+    <p>The dashboard reads every tab from your Google Sheet through an Apps Script web app link (ending in <span class="mono">/exec</span>).</p>
+    <p>The link is saved in <b>this browser only</b>. Each person sets their own link; there is no default. You can also set it with the pencil on the front page.</p>
+    <label>Currently using</label><div class="cur mono" id="srcCur"></div>
+    <label for="srcIn">Web app link for this browser</label>
+    <input id="srcIn" class="mono" type="url" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off" />
+    <div class="msg mono" id="srcMsg"></div>
+    <div class="row">
+      <button class="btn pri" id="srcSave">Test &amp; save</button>
+      <button class="btn" id="srcReset" style="color:var(--bad)">Remove link</button>
+      <button class="btn" id="srcClose" style="margin-left:auto">Close</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const M=['Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec','Jan','Feb','Mar'];
+/* Seasons by source, picked from the tab name (…_WIND, …_SOLAR, …_HYBRID).
+   Months are counted from Apr = 0 to Mar = 11. Edit here if your team uses different seasons. */
+const SEASONS={
+  WIND:  {label:'Wind',  hi:[1,2,3,4,5], hiName:'High-wind', loName:'Low-wind',     hiRange:'May–Sep', loRange:'Oct–Apr', band:'high-wind season',
+          why:'Wind forecast errors are largest when wind is strong and gusty, so these months usually carry most of the DSM.'},
+  SOLAR: {label:'Solar', hi:[2,3,4,5],   hiName:'Monsoon',   loName:'Non-monsoon',  hiRange:'Jun–Sep', loRange:'Oct–May', band:'monsoon',
+          why:'Monsoon cloud cover makes solar output hardest to forecast, so these months usually carry most of the DSM.'},
+  HYBRID:{label:'Hybrid',hi:[1,2,3,4,5], hiName:'Monsoon / high-wind', loName:'Rest of year', hiRange:'May–Sep', loRange:'Oct–Apr', band:'monsoon / high-wind',
+          why:'Both the wind and the solar part are hardest to forecast in these months.'},
+  OTHER: {label:'',      hi:[1,2,3,4,5], hiName:'May–Sep',   loName:'Oct–Apr',      hiRange:'May–Sep', loRange:'Oct–Apr', band:'May–Sep', why:''}
+};
+const sourceOf=name=>/SOLAR/i.test(name)?'SOLAR':/HYBRID/i.test(name)?'HYBRID':/WIND/i.test(name)?'WIND':'OTHER';
+let SZ=SEASONS.WIND,SEASON=SZ.hi;
+const hiLbl=()=>SZ.hiName===SZ.hiRange?SZ.hiRange:`${SZ.hiName} (${SZ.hiRange})`;
+const loLbl=()=>SZ.loName===SZ.loRange?SZ.loRange:`${SZ.loName} (${SZ.loRange})`;
+function setSeason(name){SZ=SEASONS[sourceOf(name)];SEASON=SZ.hi;
+  document.getElementById('tSeason').textContent=`${SZ.hiRange} vs ${SZ.loRange} · all years`;
+  document.getElementById('lgSeason').innerHTML=`<span><i style="background:#8348e8"></i>${hiLbl()}</span><span><i style="background:#d9fe51"></i>${loLbl()}</span>`;
+  document.getElementById('noteSeason').textContent=`${SZ.hiName===SZ.hiRange?'Season':SZ.hiName+' season'} = ${SZ.hiRange}`;
+}
+const QN=['Q1','Q2','Q3','Q4'];
+const N=Array(12).fill(null);
+const CA='#8348e8',CB='#d9fe51',CX='#4a5172',BAD='#ff6b8a';
+
+/* No data is built into this page: everything comes from the link saved in this browser. */
+let FY={};
+
+/* The data link (Apps Script web app, ending in /exec) is taken ONLY from what the viewer pastes with ⚙ data source
+   (or the pencil on the front page). It is saved in this browser; there is no default link. */
+const LS_KEY='fs.dsm.dataSource';
+let API=null;
+const lsGet=()=>{try{return localStorage.getItem(LS_KEY)||''}catch(e){return ''}};
+const lsSet=v=>{try{v?localStorage.setItem(LS_KEY,v):localStorage.removeItem(LS_KEY);return true}catch(e){return false}};
+const okLink=u=>/^https:\/\/\S+$/i.test((u||'').trim());
+function resolveApi(){const v=lsGet();API=okLink(v)?v.trim():null;
+  document.getElementById('srcUsed').textContent=API?'source: your saved link':'no data link set';return API}
+async function fetchTabs(url){
+  const r=await fetch(url+(url.includes('?')?'&':'?')+'_='+Date.now());if(!r.ok)throw new Error('HTTP '+r.status);
+  const j=await r.json();const list=Array.isArray(j.tabs)?j.tabs:Object.entries(j.tabs||j).map(([name,rows])=>({name,rows}));
+  if(!list.length)throw new Error('no tabs in the response');return list;
+}
+let SHEETS={},cur=null,skipped=[],showQca=false;
+/* tab names: RES_/BM_ prefix dropped, short words and ISTS in capitals */
+const pretty=n=>n.replace(/^(RES|BM)_/i,'').split(/[_\s]+/).filter(Boolean).map(w=>w.length<=3||/^ists$/i.test(w)?w.toUpperCase():w[0].toUpperCase()+w.slice(1).toLowerCase()).join(' ');
+
+let labels=false,sel=null,base=null,view={dsm:'line',cap:'line'};
+const NS='http://www.w3.org/2000/svg',tip=document.getElementById('tip');
+const nf=x=>Math.round(x).toLocaleString('en-IN');
+const pc=x=>(x>0?'+':'')+x.toFixed(1)+'%';
+const sum=a=>a.reduce((s,x)=>s+(x||0),0);
+const cnt=a=>a.filter(x=>x!=null).length;
+const years=()=>Object.keys(FY).filter(k=>cnt(FY[k].dsm)>0);
+const PAL=['#8348e8','#5ad1c8','#ff9f5a','#6aa8ff','#f08bd6'];
+const colorOf=y=>{const i=sel?sel.indexOf(y):-1;if(i<0)return CX;return i===sel.length-1?CB:PAL[i%PAL.length]};
+function el(t,a,p){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e}
+function tipShow(e,html){tip.innerHTML=html;tip.style.display='block';tip.style.left=Math.min(e.clientX+14,innerWidth-220)+'px';tip.style.top=e.clientY+14+'px'}
+function tipHide(){tip.style.display='none'}
+const dot=c=>`<span style="color:${c}">●</span>`;
+const put=(id,svg)=>{const c=document.getElementById(id);c.innerHTML='';c.appendChild(svg)};
+const legendYears=id=>{document.getElementById(id).innerHTML=years().map(y=>`<span><i style="background:${colorOf(y)}"></i>${y}</span>`).join('')};
+
+/* Same-months comparison helpers */
+function cmp(){
+  const a=base,b=sel[sel.length-1],A=FY[a].dsm,B=FY[b].dsm;
+  const idx=M.map((m,i)=>i).filter(i=>A[i]!=null&&B[i]!=null);
+  const part=(D,f)=>sum(idx.filter(f).map(i=>D[i]));
+  const isS=i=>SEASON.includes(i),isO=i=>!SEASON.includes(i),all=()=>true;
+  const nS=idx.filter(isS).length,nO=idx.filter(isO).length,n=idx.length;
+  const c={a,b,A,B,idx,n,full:n===12,
+    sA:part(A,all),sB:part(B,all),seA:part(A,isS),seB:part(B,isS),ofA:part(A,isO),ofB:part(B,isO)};
+  const av=(s,k)=>k?s/k:0;
+  Object.assign(c,{avA:av(c.sA,n),avB:av(c.sB,n),aseA:av(c.seA,nS),aseB:av(c.seB,nS),aofA:av(c.ofA,nO),aofB:av(c.ofB,nO)});
+  return c;
+}
+const chg=(x,y)=>x?(y-x)/x*100:0;
+const chip=(v)=>`<span class="chip ${v<=0?'good':'warn'}">${v<=0?'↓':'↑'} ${Math.abs(v).toFixed(1)}%</span>`;
+/* average DSM/MW per month of year y over the months it shares with year ref (all its reported months if ref omitted) */
+function avgPM(y,ref){const D=FY[y].dsm,R=ref?FY[ref].dsm:null;const v=M.map((m,i)=>i).filter(i=>D[i]!=null&&(!R||R[i]!=null)).map(i=>D[i]);return v.length?sum(v)/v.length:null}
+
+/* Year chips (multi-select, at least two) + baseline picker */
+function picker(){
+  const ys=years(),box=document.getElementById('years'),bs=document.getElementById('base');
+  if(!sel||sel.filter(y=>ys.includes(y)).length<2)sel=ys.slice(-2);
+  sel=ys.filter(y=>sel.includes(y));
+  const others=sel.slice(0,-1);
+  if(!others.includes(base))base=others[others.length-1];
+  box.innerHTML='';
+  ys.forEach(y=>{const on=sel.includes(y),b=document.createElement('button');b.className='pill yr'+(on?' on':'');b.textContent=y;
+    b.setAttribute('aria-pressed',on);
+    if(on){const c=colorOf(y);b.style.background=c;b.style.borderColor=c;b.style.color=c===CA?'#fff':'#080b19'}
+    b.onclick=()=>{if(on){if(sel.length<=2){b.title='Keep at least two years selected';return}sel=sel.filter(x=>x!==y)}else sel=ys.filter(x=>sel.includes(x)||x===y);render()};
+    box.appendChild(b)});
+  if(ys.length>2){const all=document.createElement('button');all.className='pill';all.textContent=sel.length===ys.length?'Last 2':'All years';
+    all.onclick=()=>{sel=sel.length===ys.length?ys.slice(-2):ys.slice();render()};box.appendChild(all)}
+  bs.innerHTML='';others.forEach(y=>bs.appendChild(new Option(y,y)));bs.value=base;
+  document.getElementById('baseWrap').style.display=others.length>1?'':'none';
+  bs.onchange=()=>{base=bs.value;render()};
+}
+
+function kpis(c){
+  const per=c.full?'12 months':`${M[c.idx[0]]}–${M[c.idx[c.n-1]]}, same months`;
+  const imp=c.idx.filter(i=>c.B[i]<c.A[i]).length;
+  const rows=sel.slice(0,-1).reverse().map(y=>{const v=avgPM(y,c.b),me=avgPM(c.b,y);return v==null?'':`<br>${dot(colorOf(y))} ${y}: ${nf(v)} ${chip(chg(v,me))}`}).join('');
+  document.getElementById('kpis').innerHTML=`
+   <div class="kpi"><small>Avg DSM/MW per month · ${c.b}</small><b>${nf(avgPM(c.b))}<span> /month</span></b><em>${rows}</em></div>
+   <div class="kpi"><small>${hiLbl()} · avg / month</small><b>${nf(c.aseB)}<span> /month</span></b><em>vs ${nf(c.aseA)} in ${c.a} ${chip(chg(c.aseA,c.aseB))}</em></div>
+   <div class="kpi"><small>${loLbl()} · avg / month</small><b>${nf(c.aofB)}<span> /month</span></b><em>vs ${nf(c.aofA)} in ${c.a} ${chip(chg(c.aofA,c.aofB))}</em></div>
+   <div class="kpi"><small>Months improved vs ${c.a}</small><b>${imp}<span> of ${c.n}</span></b><em>${c.b} lower than ${c.a} · ${per}</em></div>`;
+}
+
+function insights(c){
+  const L=[],dir=v=>v<=0?'lower':'higher';
+  const tot=chg(c.avA,c.avB);
+  L.push({k:tot<=0?'g':'b',h:'Overall',t:`${c.b} averaged <b>${nf(c.avB)} DSM/MW per month</b>, <b class="${tot<=0?'good':'warn'}">${Math.abs(tot).toFixed(1)}% ${dir(tot)}</b> than ${c.a} (${nf(c.avA)}/month)${c.full?'':' over the same months'}.`});
+  const dS=c.seB-c.seA,dO=c.ofB-c.ofA,net=c.sB-c.sA,drv=Math.abs(dO)>Math.abs(dS)?SZ.loName:SZ.hiName;
+  L.push({k:'p',h:'Where the change came from',t:`${hiLbl()} moved <b>${pc(chg(c.seA,c.seB))}</b> (${nf(c.aseA)} → ${nf(c.aseB)}/month) and ${loLbl()} moved <b>${pc(chg(c.ofA,c.ofB))}</b> (${nf(c.aofA)} → ${nf(c.aofB)}/month). ${Math.sign(dS)!==Math.sign(dO)&&dS&&dO?`They pulled in opposite directions; <b>${drv}</b> had the bigger effect.`:`<b>${drv}</b> drove most of the ${net<=0?'drop':'rise'}.`}`});
+  const d=c.idx.map(i=>({i,v:c.B[i]-c.A[i]})).sort((x,y)=>x.v-y.v),bestM=d[0],worstM=d[d.length-1];
+  if(bestM&&bestM.v<0)L.push({k:'g',h:'Biggest improvement',t:`<b>${M[bestM.i]}</b> fell by <b>${nf(-bestM.v)}</b> (${nf(c.A[bestM.i])} → ${nf(c.B[bestM.i])}, ${pc(chg(c.A[bestM.i],c.B[bestM.i]))}).`});
+  if(worstM&&worstM.v>0)L.push({k:'b',h:'Biggest deterioration',t:`<b>${M[worstM.i]}</b> rose by <b>${nf(worstM.v)}</b> (${nf(c.A[worstM.i])} → ${nf(c.B[worstM.i])}, ${pc(chg(c.A[worstM.i],c.B[worstM.i]))}). Worth a look at forecasting for this month.`});
+  const allB=FY[c.b].dsm,hiShare=sum(allB)?sum(SEASON.map(i=>allB[i]))/sum(allB)*100:0;
+  const rep=M.map((m,i)=>i).filter(i=>allB[i]!=null),peak=rep.reduce((p,i)=>allB[i]>allB[p]?i:p,rep[0]);
+  if(rep.length){
+    const outside=!SEASON.includes(peak);
+    L.push({k:outside?'b':'p',h:`Season profile${SZ.label?' · '+SZ.label:''}`,
+      t:`In ${c.b}, the ${SZ.hiName.toLowerCase()===SZ.hiRange.toLowerCase()?SZ.hiRange:SZ.hiName.toLowerCase()+' months ('+SZ.hiRange+')'} carry <b>${hiShare.toFixed(0)}%</b> of DSM/MW. `+
+        (outside?`The worst month, <b>${M[peak]}</b>, falls outside this season, which is unusual${SZ.label?' for '+SZ.label.toLowerCase():''}. Worth checking schedules or data for that month.`:SZ.why)});
+  }
+  const top=c.idx.slice().sort((x,y)=>c.B[y]-c.B[x]).slice(0,3),topS=sum(top.map(i=>c.B[i]));
+  L.push({k:'p',h:'Concentration',t:`In ${c.b}, the top 3 months (<b>${top.map(i=>M[i]).join(', ')}</b>) make up <b>${(topS/c.sB*100).toFixed(0)}%</b> of DSM/MW. Improving these months moves the year most.`});
+  if(sel.length>=2){const tt=sel.map(y=>({y,v:avgPM(y),p:cnt(FY[y].dsm)<12})),best=tt.reduce((p,q)=>q.v<p.v?q:p);
+    L.push({k:'',h:'Selected years · avg per month',t:tt.map(q=>`${q.y} <b>${nf(q.v)}</b>${q.p?'*':''}`).join(' → ')+`. Lowest: <b>${best.y}</b>.${tt.some(q=>q.p)?' * part year.':''}`})}
+  const ca=c.idx.filter(i=>FY[c.a].cap[i]!=null&&FY[c.b].cap[i]!=null),avgA=sum(ca.map(i=>FY[c.a].cap[i]))/ca.length,avgB=sum(ca.map(i=>FY[c.b].cap[i]))/ca.length;
+  if(ca.length&&avgA&&avgB)L.push({k:'',h:'Capacity',t:`Average capacity went from <b>${nf(avgA)} MW</b> to <b>${nf(avgB)} MW</b> (${pc(chg(avgA,avgB))}). DSM/MW is already per MW, so the change above is not explained by fleet size.`});
+  document.getElementById('ins').innerHTML=L.map(x=>`<li class="${x.k}"><small>${x.h}</small>${x.t}</li>`).join('');
+}
+
+/* Grouped month-by-month bars for every selected year */
+function multiBars(id,key,unit){
+  const W=1000,H=320,l=64,r=16,t=16,bt=34,svg=el('svg',{viewBox:`0 0 ${W} ${H}`,role:'img','aria-label':'Month by month comparison bars'});
+  const S=sel.map(y=>({y,d:FY[y][key],c:colorOf(y)}));
+  const hi=Math.max(...S.flatMap(q=>q.d).filter(x=>x!=null))*1.12||1,Y=v=>t+(H-t-bt)*(1-v/hi),bw=(W-l-r)/12,w=bw*.76/S.length;
+  for(let k=0;k<=4;k++){const v=hi*k/4,y=Y(v);el('line',{x1:l,x2:W-r,y1:y,y2:y,stroke:'rgba(255,255,255,.07)'},svg);el('text',{x:l-8,y:y+4,'text-anchor':'end'},svg).textContent=nf(v)}
+  M.forEach((m,i)=>{const cx=l+bw*i;el('text',{x:cx+bw/2,y:H-10,'text-anchor':'middle'},svg).textContent=m;
+    S.forEach((q,si)=>{const v=q.d[i];if(v==null)return;const x=cx+bw*.12+w*si,y=Y(v);
+      el('rect',{x,y,width:Math.max(w-2,1),height:Y(0)-y,rx:Math.min(3,w/3),fill:q.c},svg);
+      if(labels&&S.length<=3)el('text',{x:x+(w-2)/2,y:y-5,'text-anchor':'middle',class:'v',style:'font-size:9px'},svg).textContent=nf(v)});
+    const h=el('rect',{x:cx,y:t,width:bw,height:H-t-bt,fill:'transparent'},svg);
+    h.onmousemove=e=>tipShow(e,tipMonth(i,key,unit));h.onmouseleave=tipHide});
+  put(id,svg);
+}
+/* tooltip: every selected year for one month, plus latest vs baseline */
+function tipMonth(i,key,unit){
+  const b=sel[sel.length-1],A=FY[base][key][i],B=FY[b][key][i];
+  return `<b>${M[i]}</b>`+sel.map(y=>`<br>${dot(colorOf(y))} ${y}: ${FY[y][key][i]==null?'—':nf(FY[y][key][i])+unit}`).join('')+
+    (A!=null&&B!=null?`<br>${b} vs ${base}: ${B-A>0?'+':''}${nf(B-A)}${unit} (${pc(chg(A,B))})`:'');
+}
+function lineLegend(id,ctx){
+  const ys=years(),o=ys.filter(y=>!sel.includes(y));
+  document.getElementById(id).innerHTML=sel.map(y=>`<span><i style="background:${colorOf(y)}"></i>${y}${y===base?' (baseline)':''}</span>`).join('')+
+    (ctx&&o.length?`<span><i class="dash"></i>Other years</span>`:'');
+}
+
+/* 1. Monthly DSM/MW: selected years in colour, others dashed */
+function monthly(c){
+  lineLegend('lgM',view.dsm==='line');
+  if(view.dsm==='bar'){multiBars('c1','dsm','');return}
+  const W=1000,H=320,l=64,r=16,t=16,bt=34,svg=el('svg',{viewBox:`0 0 ${W} ${H}`,role:'img','aria-label':'Monthly DSM per MW'});
+  const ys=years(),hi=Math.max(...ys.flatMap(y=>FY[y].dsm).filter(x=>x!=null))*1.1||1;
+  const X=i=>l+(W-l-r)*i/11,Y=v=>t+(H-t-bt)*(1-v/hi);
+  for(let k=0;k<=4;k++){const v=hi*k/4,y=Y(v);el('line',{x1:l,x2:W-r,y1:y,y2:y,stroke:'rgba(255,255,255,.07)'},svg);el('text',{x:l-8,y:y+4,'text-anchor':'end'},svg).textContent=nf(v)}
+  {const s0=Math.min(...SEASON),s1=Math.max(...SEASON);
+   el('rect',{x:X(s0)-(W-l-r)/22,y:t,width:(W-l-r)/11*(s1-s0+1),height:H-t-bt,fill:'rgba(131,72,232,.06)'},svg);
+   el('text',{x:X((s0+s1)/2),y:t+12,'text-anchor':'middle',style:'fill:#6c6f8f'},svg).textContent=SZ.band;}
+  M.forEach((m,i)=>el('text',{x:X(i),y:H-10,'text-anchor':'middle'},svg).textContent=m);
+  const pts=d=>d.map((x,i)=>x==null?null:[X(i),Y(x)]).filter(Boolean);
+  ys.filter(y=>!sel.includes(y)).forEach(y=>{const p=pts(FY[y].dsm);if(p.length)el('path',{d:'M'+p.join('L'),fill:'none',stroke:CX,'stroke-width':1.5,'stroke-dasharray':'4 3'},svg)});
+  if(sel.length===2){const defs=el('defs',{},svg),g=el('linearGradient',{id:'gm',x1:0,x2:0,y1:0,y2:1},defs);
+    el('stop',{offset:'0%','stop-color':CA,'stop-opacity':.3},g);el('stop',{offset:'100%','stop-color':CA,'stop-opacity':0},g);
+    const pa=pts(FY[sel[0]].dsm);if(pa.length)el('path',{d:'M'+pa.join('L')+`L${pa[pa.length-1][0]},${Y(0)}L${pa[0][0]},${Y(0)}Z`,fill:'url(#gm)'},svg)}
+  sel.forEach((y,si)=>{const D=FY[y].dsm,col=colorOf(y),p=pts(D),last=si===sel.length-1;if(!p.length)return;
+    el('path',{d:'M'+p.join('L'),fill:'none',stroke:col,'stroke-width':last?3:2.2,'stroke-linejoin':'round'},svg);
+    p.forEach(q=>el('circle',{cx:q[0],cy:q[1],r:last?4:3.2,fill:'#080b19',stroke:col,'stroke-width':2},svg));
+    if(labels&&(sel.length<=3||last||y===base))D.forEach((x,i)=>{if(x!=null)el('text',{x:X(i),y:Y(x)+(last?-10:16),'text-anchor':'middle',class:'v'},svg).textContent=nf(x)})});
+  M.forEach((m,i)=>{const h=el('rect',{x:X(i)-(W-l-r)/22,y:t,width:(W-l-r)/11,height:H-t-bt,fill:'transparent'},svg);
+    h.onmousemove=e=>tipShow(e,tipMonth(i,'dsm',''));h.onmouseleave=tipHide});
+  put('c1',svg);
+}
+
+/* 2. Waterfall bridge */
+function bridge(c){
+  const W=1000,H=300,l=64,r=16,t=20,bt=34,svg=el('svg',{viewBox:`0 0 ${W} ${H}`,role:'img','aria-label':'Bridge of DSM per MW change by month'});
+  const steps=[{n:c.a,v:c.sA,type:'total'}].concat(c.idx.map(i=>({n:M[i],v:c.B[i]-c.A[i],type:'d',i})),[{n:c.b,v:c.sB,type:'total'}]);
+  let run=c.sA,lo=Math.min(c.sA,c.sB),hi=Math.max(c.sA,c.sB);
+  steps.forEach(s=>{if(s.type==='d'){s.y0=run;run+=s.v;s.y1=run;lo=Math.min(lo,run);hi=Math.max(hi,run)}});
+  const span=hi-lo||1;lo=Math.max(0,lo-span*.6);hi+=span*.15;
+  const Y=v=>t+(H-t-bt)*(1-(v-lo)/(hi-lo)),bw=(W-l-r)/steps.length;
+  for(let k=0;k<=4;k++){const v=lo+(hi-lo)*k/4,y=Y(v);el('line',{x1:l,x2:W-r,y1:y,y2:y,stroke:'rgba(255,255,255,.07)'},svg);el('text',{x:l-8,y:y+4,'text-anchor':'end'},svg).textContent=nf(v)}
+  steps.forEach((s,k)=>{const x=l+bw*k+bw*.15,w=bw*.7;let y,h,col;
+    if(s.type==='total'){y=Y(s.v);h=Y(lo)-y;col=k?CB:CA}else{y=Y(Math.max(s.y0,s.y1));h=Math.max(Math.abs(Y(s.y0)-Y(s.y1)),2);col=s.v<=0?CB:BAD}
+    const rc=el('rect',{x,y,width:w,height:h,rx:3,fill:col,opacity:s.type==='total'?1:.9},svg);
+    if(k<steps.length-1){const ny=s.type==='total'?Y(s.v):Y(s.y1);el('line',{x1:x+w,x2:x+bw,y1:ny,y2:ny,stroke:'rgba(255,255,255,.25)','stroke-dasharray':'2 2'},svg)}
+    el('text',{x:x+w/2,y:H-10,'text-anchor':'middle',style:s.type==='total'?'fill:#f2f3f8':''},svg).textContent=s.n;
+    const lab=s.type==='total'?nf(s.v):(s.v>0?'+':'')+nf(s.v);
+    if(labels||s.type==='total'||Math.abs(s.v)>span*.15)el('text',{x:x+w/2,y:y-6,'text-anchor':'middle',class:'v'},svg).textContent=lab;
+    rc.onmousemove=e=>tipShow(e,s.type==='total'?`<b>${s.n} total</b><br>${nf(s.v)} DSM/MW`:`<b>${s.n}</b><br>${c.a}: ${nf(c.A[s.i])}<br>${c.b}: ${nf(c.B[s.i])}<br>Change: ${lab} (${pc(chg(c.A[s.i],c.B[s.i]))})`);rc.onmouseleave=tipHide});
+  put('c2',svg);
+  document.getElementById('t2').textContent=`${c.a} → ${c.b}`;
+}
+
+/* 3. Heatmap */
+function heat(){
+  const ys=years(),W=800,l=64,r=8,t=24,ch=34,H=t+ys.length*ch+8,svg=el('svg',{viewBox:`0 0 ${W} ${H}`,role:'img','aria-label':'Heatmap of DSM per MW by month and year'});
+  const vals=ys.flatMap(y=>FY[y].dsm).filter(x=>x!=null),mx=Math.max(...vals);
+  const s=v=>Math.sqrt(v/mx);
+  const mix=(a,b,k)=>{const p=h=>[1,3,5].map(j=>parseInt(h.slice(j,j+2),16));const A=p(a),B=p(b);return `rgb(${A.map((x,j)=>Math.round(x+(B[j]-x)*k)).join(',')})`};
+  const col=v=>{const k=s(v);return k<.6?mix('#161c38','#8348e8',k/.6):mix('#8348e8','#d9fe51',(k-.6)/.4)};
+  const cw=(W-l-r)/12;
+  M.forEach((m,i)=>el('text',{x:l+cw*i+cw/2,y:t-8,'text-anchor':'middle'},svg).textContent=m);
+  ys.forEach((y,j)=>{el('text',{x:l-10,y:t+ch*j+ch/2+4,'text-anchor':'end',style:sel.includes(y)?'fill:#f2f3f8':''},svg).textContent=y;
+    FY[y].dsm.forEach((v,i)=>{const x=l+cw*i,yy=t+ch*j;
+      const rc=el('rect',{x:x+1.5,y:yy+1.5,width:cw-3,height:ch-3,rx:5,fill:v==null?'rgba(255,255,255,.03)':col(v)},svg);
+      if(v!=null){el('text',{x:x+cw/2,y:yy+ch/2+4,'text-anchor':'middle',style:`fill:${s(v)>.72?'#080b19':'#e6e8f2'};font-size:10px`},svg).textContent=nf(v);
+        rc.onmousemove=e=>tipShow(e,`<b>${M[i]} · ${y}</b><br>${nf(v)} DSM/MW<br>${(v/sum(FY[y].dsm)*100).toFixed(1)}% of the year`);rc.onmouseleave=tipHide}})});
+  put('c3',svg);
+}
+
+/* 4. Cumulative */
+function cumulative(){
+  const ys=years(),W=800,H=320,l=64,r=56,t=16,bt=34,svg=el('svg',{viewBox:`0 0 ${W} ${H}`,role:'img','aria-label':'Cumulative DSM per MW through the year'});
+  const cum=y=>{let s=0;return FY[y].dsm.map(x=>x==null?null:(s+=x))};
+  const C={};ys.forEach(y=>C[y]=cum(y));
+  const hi=Math.max(...ys.flatMap(y=>C[y]).filter(x=>x!=null))*1.08||1;
+  const X=i=>l+(W-l-r)*i/11,Y=v=>t+(H-t-bt)*(1-v/hi);
+  for(let k=0;k<=4;k++){const v=hi*k/4,y=Y(v);el('line',{x1:l,x2:W-r,y1:y,y2:y,stroke:'rgba(255,255,255,.07)'},svg);el('text',{x:l-8,y:y+4,'text-anchor':'end'},svg).textContent=nf(v)}
+  M.forEach((m,i)=>el('text',{x:X(i),y:H-10,'text-anchor':'middle'},svg).textContent=m);
+  ys.slice().sort(y=>sel.includes(y)?1:-1).forEach(y=>{const p=C[y].map((x,i)=>x==null?null:[X(i),Y(x)]).filter(Boolean);if(!p.length)return;
+    const on=sel.includes(y);el('path',{d:'M'+p.join('L'),fill:'none',stroke:colorOf(y),'stroke-width':on?2.5:1.5,'stroke-dasharray':on?'':'4 3'},svg);
+    const lp=p[p.length-1];el('text',{x:lp[0]+6,y:lp[1]+4,class:'v',style:on?'':'fill:#8b90ab'},svg).textContent=y});
+  M.forEach((m,i)=>{const h=el('rect',{x:X(i)-(W-l-r)/22,y:t,width:(W-l-r)/11,height:H-t-bt,fill:'transparent'},svg);
+    h.onmousemove=e=>tipShow(e,`<b>Apr–${m}</b>`+ys.map(y=>`<br>${dot(colorOf(y))} ${y}: ${C[y][i]==null?'—':nf(C[y][i])} (${C[y][i]==null?'—':(C[y][i]/sum(FY[y].dsm)*100).toFixed(0)+'%'})`).join(''));h.onmouseleave=tipHide});
+  legendYears('lgCum');put('c4',svg);
+}
+
+/* 5. Quarterly grouped bars */
+function quarterly(){
+  const ys=years(),W=800,H=320,l=64,r=16,t=16,bt=34,svg=el('svg',{viewBox:`0 0 ${W} ${H}`,role:'img','aria-label':'Quarterly DSM per MW by year'});
+  const Q=y=>[0,1,2,3].map(q=>{const s=FY[y].dsm.slice(q*3,q*3+3);return cnt(s)?sum(s):null});
+  const D={};ys.forEach(y=>D[y]=Q(y));
+  const hi=Math.max(...ys.flatMap(y=>D[y]).filter(x=>x!=null))*1.12||1,Y=v=>t+(H-t-bt)*(1-v/hi),gw=(W-l-r)/4;
+  for(let k=0;k<=4;k++){const v=hi*k/4,y=Y(v);el('line',{x1:l,x2:W-r,y1:y,y2:y,stroke:'rgba(255,255,255,.07)'},svg);el('text',{x:l-8,y:y+4,'text-anchor':'end'},svg).textContent=nf(v)}
+  QN.forEach((q,qi)=>{const cx=l+gw*qi,w=gw*.78/ys.length;el('text',{x:cx+gw/2,y:H-10,'text-anchor':'middle'},svg).textContent=q;
+    ys.forEach((y,yi)=>{const v=D[y][qi];if(v==null)return;const x=cx+gw*.11+w*yi,yy=Y(v);
+      const rc=el('rect',{x,y:yy,width:w-3,height:Y(0)-yy,rx:3,fill:colorOf(y)},svg);
+      if(labels)el('text',{x:x+(w-3)/2,y:yy-5,'text-anchor':'middle',class:'v'},svg).textContent=nf(v);
+      rc.onmousemove=e=>tipShow(e,`<b>${q} · ${y}</b><br>${nf(v)} DSM/MW<br>${(v/sum(FY[y].dsm)*100).toFixed(0)}% of the year`);rc.onmouseleave=tipHide})});
+  legendYears('lgQ');put('c5',svg);
+}
+
+/* 6. Season split, 100% bars with absolute values */
+function season(){
+  const ys=years(),W=800,bh=34,gap=22,l=64,r=16,t=8,bt=28,H=t+bt+ys.length*(bh+gap),svg=el('svg',{viewBox:`0 0 ${W} ${H}`,role:'img','aria-label':'Season split of DSM per MW by year'});
+  const X=p=>l+(W-l-r)*p/100;
+  [0,25,50,75,100].forEach(p=>{el('line',{x1:X(p),x2:X(p),y1:t,y2:H-bt,stroke:'rgba(255,255,255,.07)'},svg);el('text',{x:X(p),y:H-8,'text-anchor':'middle'},svg).textContent=p+'%'});
+  ys.forEach((y,i)=>{const d=FY[y].dsm,s=sum(SEASON.map(j=>d[j])),tot=sum(d),sp=tot?s/tot*100:0,yy=t+i*(bh+gap)+gap/2;
+    el('text',{x:l-10,y:yy+bh/2+4,'text-anchor':'end',style:sel.includes(y)?'fill:#f2f3f8':''},svg).textContent=y;
+    el('rect',{x:X(0),y:yy,width:X(sp)-X(0),height:bh,rx:4,fill:CA},svg);
+    el('rect',{x:X(sp),y:yy,width:X(100)-X(sp),height:bh,rx:4,fill:CB},svg);
+    el('text',{x:X(0)+8,y:yy+bh/2+4,class:'v'},svg).textContent=sp.toFixed(0)+'% · '+nf(s);
+    if(100-sp>14)el('text',{x:X(100)-8,y:yy+bh/2+4,'text-anchor':'end',style:'fill:#080b19;font-size:10px'},svg).textContent=(100-sp).toFixed(0)+'% · '+nf(tot-s);
+    const h=el('rect',{x:l,y:yy,width:W-l-r,height:bh,fill:'transparent'},svg);
+    h.onmousemove=e=>tipShow(e,`<b>${y}</b>${cnt(d)<12?` (${cnt(d)} months)`:''}<br>${dot(CA)} ${hiLbl()}: ${nf(s)} (${sp.toFixed(1)}%)<br>${dot(CB)} ${loLbl()}: ${nf(tot-s)}<br>Total: ${nf(tot)}`);h.onmouseleave=tipHide});
+  put('c6',svg);
+}
+
+/* 7. Capacity */
+function capacity(c){
+  document.getElementById('t7').textContent='MW · '+sel.join(' · ');
+  lineLegend('lgCap',false);
+  if(view.cap==='bar'){multiBars('c7','cap',' MW');return}
+  const W=1000,H=320,l=64,r=16,t=16,bt=34,svg=el('svg',{viewBox:`0 0 ${W} ${H}`,role:'img','aria-label':'Capacity in MW'});
+  const all=sel.flatMap(y=>FY[y].cap).filter(x=>x!=null);if(!all.length){document.getElementById('c7').innerHTML='<p class="sub">No capacity data for the selected years.</p>';return}
+  let lo=Math.min(...all),hi=Math.max(...all);const p=(hi-lo)*.15||10;lo-=p;hi+=p;
+  const X=i=>l+(W-l-r)*i/11,Y=v=>t+(H-t-bt)*(1-(v-lo)/(hi-lo));
+  for(let k=0;k<=4;k++){const v=lo+(hi-lo)*k/4,y=Y(v);el('line',{x1:l,x2:W-r,y1:y,y2:y,stroke:'rgba(255,255,255,.07)'},svg);el('text',{x:l-8,y:y+4,'text-anchor':'end'},svg).textContent=nf(v)}
+  M.forEach((m,i)=>el('text',{x:X(i),y:H-10,'text-anchor':'middle'},svg).textContent=m);
+  sel.forEach((y,si)=>{const D=FY[y].cap,col=colorOf(y),last=si===sel.length-1,pp=D.map((x,i)=>x==null?null:[X(i),Y(x)]).filter(Boolean);if(!pp.length)return;
+    el('path',{d:'M'+pp.join('L'),fill:'none',stroke:col,'stroke-width':last?3:2.2},svg);pp.forEach(q=>el('circle',{cx:q[0],cy:q[1],r:3.5,fill:'#080b19',stroke:col,'stroke-width':2},svg));
+    if(labels&&(sel.length<=3||last))D.forEach((x,i)=>{if(x!=null)el('text',{x:X(i),y:Y(x)+(last?-10:16),'text-anchor':'middle',class:'v'},svg).textContent=nf(x)})});
+  M.forEach((m,i)=>{const h=el('rect',{x:X(i)-(W-l-r)/22,y:t,width:(W-l-r)/11,height:H-t-bt,fill:'transparent'},svg);
+    h.onmousemove=e=>tipShow(e,tipMonth(i,'cap',' MW'));h.onmouseleave=tipHide});
+  put('c7',svg);
+}
+
+/* 8. Table */
+function table(c){
+  const ys=years(),cl=y=>sel.includes(y)?'sel':'dim';
+  let h=`<thead><tr><th>Month</th>${ys.map(y=>`<th class="${cl(y)}" style="${sel.includes(y)?`color:${colorOf(y)}`:''}">${y}</th>`).join('')}<th>${c.b} vs ${c.a}</th></tr></thead><tbody>`;
+  M.forEach((m,i)=>{const a=c.A[i],b=c.B[i],v=a!=null&&b!=null?chg(a,b):null;
+    h+=`<tr><td>${m}${SEASON.includes(i)?' <span style="color:#8b6fe0">●</span>':''}</td>${ys.map(y=>`<td class="${cl(y)}">${FY[y].dsm[i]==null?'—':nf(FY[y].dsm[i])}</td>`).join('')}
+    <td class="${v==null?'':v<=0?'good':'warn'}">${v==null?'—':pc(v)}</td></tr>`});
+  h+=`<tr class="tot"><td>Total</td>${ys.map(y=>`<td class="${cl(y)}">${nf(sum(FY[y].dsm))}${cnt(FY[y].dsm)<12?'*':''}</td>`).join('')}<td class="${c.sB<=c.sA?'good':'warn'}">${pc(chg(c.sA,c.sB))}</td></tr>`;
+  h+=`<tr class="tot" style="border-top:0"><td>Avg / month</td>${ys.map(y=>`<td class="${cl(y)}">${nf(avgPM(y))}</td>`).join('')}<td class="${c.avB<=c.avA?'good':'warn'}">${pc(chg(c.avA,c.avB))}</td></tr></tbody>`;
+  document.getElementById('mt').innerHTML=h;
+  document.getElementById('t8').textContent=`DSM/MW · ● = ${SZ.hiName===SZ.hiRange?'season':SZ.hiName.toLowerCase()} month · change = ${c.b} vs ${c.a}${c.full?'':', same months'} · * part year`;
+}
+
+function render(){
+  if(years().length<2){document.getElementById('kpis').innerHTML='<div class="kpi"><small>No data</small><b>—</b><em>Need at least two years with DSM/MW</em></div>';return}
+  picker();
+  const c=cmp();
+  document.getElementById('t1').textContent=sel.join(' · ');
+  kpis(c);insights(c);monthly(c);bridge(c);heat();cumulative();quarterly();season();capacity(c);table(c);
+}
+
+/* ---------- Live data parsing ---------- */
+const num=v=>{if(v==null)return null;v=String(v).replace(/[%,\s]/g,'');return v===''||isNaN(+v)?null:+v};
+/* Layout: col A = month; next 5 cols = DSM/MW FY 2023–27; next 5 = Capacity FY 2023–27; FY labels read from the header row */
+function parse(rows){
+  const isFY=x=>/^FY\s*\d{2,4}$/i.test((x||'').trim());
+  const hdr=rows.find(r=>r.filter(isFY).length>=2);if(!hdr)throw new Error('no FY header');
+  const fyCols=hdr.map((x,j)=>isFY(x)?j:-1).filter(j=>j>=0),half=Math.ceil(fyCols.length/2),dsmC=fyCols.slice(0,half),capC=fyCols.slice(half);
+  const lab=j=>'FY '+(hdr[j].trim().match(/\d+/)[0].slice(-2));
+  const out={};dsmC.forEach(j=>out[lab(j)]={dsm:N.slice(),cap:N.slice()});
+  rows.forEach(r=>{const k=M.findIndex(m=>(r[0]||'').trim().slice(0,3).toLowerCase()===m.toLowerCase());if(k<0)return;
+    dsmC.forEach((j,n)=>{out[lab(j)].dsm[k]=num(r[j]);out[lab(j)].cap[k]=capC[n]==null?null:num(r[capC[n]])})});
+  if(!Object.values(out).some(y=>cnt(y.dsm)>0))throw new Error('no DSM values');
+  return out;
+}
+
+/* ================= Navigation =================
+   22 flat buttons are replaced by three short rows: View (RES performance · RES vs QCAs · ISTS revenue loss),
+   then State / Region, then Source. Tab names are read as <STATE>_<SOURCE>, e.g. AP_WIND, BM_GJ_SOLAR, BM_SR_ISTS. */
+const SRCS=['WIND','SOLAR','HYBRID','ISTS'];
+const parts=n=>{const s=n.replace(/^(RES|BM)_/i,'').split(/[_\s]+/).filter(Boolean),l=(s[s.length-1]||'').toUpperCase(),src=SRCS.includes(l)?l:'';return{st:(src?s.slice(0,-1):s).join(' ').toUpperCase()||'—',src}};
+const kindOf=n=>BMS[n]?(/ISTS$/i.test(String(n).trim())?'ists':'bm'):'res';
+const srcName=s=>s==='ISTS'?'ISTS':s?s[0]+s.slice(1).toLowerCase():'Default';
+function gotoTab(name){
+  if(BMS[name]){showQca=true;curBM=name}else{cur=name;showQca=false;curBM=null;sel=null;base=null;FY=SHEETS[cur]}
+  location.hash=encodeURIComponent(name);show();
+}
+function tabs(){
+  const box=document.getElementById('tabs');box.innerHTML='';
+  const all=[...Object.keys(SHEETS),...Object.keys(BMS)],now=showQca&&curBM?curBM:cur,P=now?parts(now):{st:'',src:''},ck=now?kindOf(now):'res';
+  const mk=(txt,on,fn,cls,dis)=>{const b=document.createElement('button');b.className=cls+(on?' on':'');b.innerHTML=txt;b.disabled=!!dis;b.onclick=fn;return b};
+  const row=label=>{const d=document.createElement('div');d.className='nv';if(label){const s=document.createElement('span');s.className='lbl mono';s.textContent=label;d.appendChild(s)}box.appendChild(d);return d};
+  const inKind=k=>all.filter(n=>kindOf(n)===k);
+  const pick=(k,st,src)=>{const L=inKind(k);return L.find(n=>parts(n).st===st&&parts(n).src===src)||L.find(n=>parts(n).st===st)||L.find(n=>parts(n).src===src)||L[0]};
+  const r1=row('View');
+  [['res','RES performance'],['bm','RES vs QCAs'],['ists','ISTS · revenue loss']].forEach(([k,t])=>{const n=inKind(k).length;
+    if(n)r1.appendChild(mk(`${t}<small>${n}</small>`,k===ck,()=>gotoTab(pick(k,P.st,P.src)),'tab'))});
+  if(!Object.keys(BMS).length)r1.appendChild(mk('RES vs other QCAs<small>soon</small>',showQca,()=>{showQca=true;curBM=null;show()},'tab'));
+  const L=inKind(ck),states=[...new Set(L.map(n=>parts(n).st))],srcs=[...new Set(L.map(n=>parts(n).src))];
+  if(states.length>1){const r2=row(ck==='ists'?'Region':'State');
+    states.forEach(st=>r2.appendChild(mk(st,st===P.st,()=>gotoTab(pick(ck,st,P.src)),'pill')))}
+  if(srcs.length>1){const r3=row('Source');
+    srcs.forEach(s=>{const n=L.find(x=>parts(x).st===P.st&&parts(x).src===s);
+      r3.appendChild(mk(srcName(s),s===P.src,()=>gotoTab(n),'pill',!n))})}
+}
+function emptyState(title,text){
+  const has=title==null;
+  document.getElementById('noLink').hidden=has;
+  ['tabs','d1','d2'].forEach(id=>{if(!has)document.getElementById(id).hidden=true});
+  document.getElementById('tabs').hidden=!has;
+  if(!has){document.getElementById('noLinkT').textContent=title;document.getElementById('noLinkP').textContent=text;document.getElementById('ent').textContent='—'}
+  return !has;
+}
+function show(){
+  if(!API)return emptyState('No data link set','Paste the Apps Script web app link (ending in /exec) of your Google Sheet to load the dashboard. It is saved only in this browser.');
+  if(!Object.keys(SHEETS).length&&!Object.keys(BMS).length)return emptyState(loadErr?'Couldn’t load data from your link':'Loading…',loadErr?loadErr+' Check the link opens without a sign-in and the deployment access is “Anyone”, or set a different link.':'Reading your Google Sheet…');
+  emptyState(null);
+  if(!cur||!SHEETS[cur])cur=Object.keys(SHEETS)[0]||null;
+  if(!cur)showQca=true;
+  if(showQca&&curBM&&!BMS[curBM])curBM=Object.keys(BMS)[0]||null;
+  setSeason(showQca&&curBM?curBM:cur);
+  tabs();
+  document.getElementById('d1').hidden=showQca;document.getElementById('d2').hidden=!showQca;
+  document.getElementById('bmEmpty').hidden=!!curBM;
+  document.getElementById('bmDiag').textContent=received?'Tabs received from the sheet: '+(received.join(', ')||'none')+(received.some(n=>/^BM_/i.test(n))?'':' · none starts with BM_'):'';document.getElementById('bmBody').hidden=!curBM;
+  document.getElementById('ent').textContent=showQca?(curBM?pretty(curBM)+' vs other QCAs':'vs other QCAs'):pretty(cur);
+  if(!showQca)FY=SHEETS[cur];
+  document.getElementById('srcTab').textContent=cur||'';
+  document.getElementById('skipped').textContent=skipped.length?'Sheet tabs not shown (layout not recognised): '+skipped.join(', '):'';
+  if(showQca){if(curBM)renderBM()}else render();
+}
+/* Last loaded sheet data, kept in this browser so the page opens instantly (also filled by the front page's Test & save) */
+const CK='fs.dsm.cache';
+const cacheGet=()=>{try{const c=JSON.parse(localStorage.getItem(CK)||'null');return c&&c.url===API&&Array.isArray(c.tabs)?c:null}catch(e){return null}};
+const cacheSet=tabs=>{try{localStorage.setItem(CK,JSON.stringify({url:API,at:Date.now(),tabs}))}catch(e){}};
+function apply(list){
+    const next={},nextBM={},skip=[];received=list.filter(t=>t&&t.name).map(t=>t.name);
+    list.forEach(t=>{if(!t||!Array.isArray(t.rows)||/^_/.test(t.name))return;
+      if(/^BM_/i.test(t.name)){try{nextBM[t.name]=parseBM(t.rows,t.name)}catch(e){skip.push(t.name)}return}
+      try{next[t.name]=parse(t.rows)}catch(e){skip.push(t.name)}});
+    if(!Object.keys(next).length&&!Object.keys(nextBM).length)throw new Error('no usable tabs');
+    SHEETS=next;BMS=nextBM;skipped=skip;loadErr='';
+    const want=decodeURIComponent(location.hash.slice(1));
+    if(!SHEETS[cur])cur=SHEETS[want]?want:(Object.keys(SHEETS)[0]||null);
+    if(firstLoad&&BMS[want]){showQca=true;curBM=want}
+    firstLoad=false;
+    FY=cur?SHEETS[cur]:{};
+}
+async function load(pre){
+  const live=document.getElementById('live'),st=document.getElementById('syncT');
+  resolveApi();
+  if(!API){live.textContent='● NO LINK';live.className='live off';st.textContent='set a data link to load';SHEETS={};BMS={};show();return}
+  if(!pre&&!Object.keys(SHEETS).length&&!Object.keys(BMS).length){const c=cacheGet();
+    if(c){try{apply(c.tabs);live.textContent='● CACHED';live.className='live saved';st.textContent='data from '+new Date(c.at).toLocaleTimeString('en-GB')+' · updating…';show()}catch(e){}}}
+  try{
+    const list=pre||await fetchTabs(API);
+    apply(list);cacheSet(list);
+    live.textContent='● LIVE';live.className='live';
+    const nt=Object.keys(SHEETS).length+Object.keys(BMS).length;st.textContent='last synced: '+new Date().toLocaleTimeString('en-GB')+' · '+nt+' tab'+(nt>1?'s':'');
+  }catch(e){
+    live.textContent='● OFFLINE';live.className='live off';
+    loadErr='Error: '+(e.message||e)+'.';
+    st.textContent=Object.keys(SHEETS).length||Object.keys(BMS).length?'sheet unreachable · showing last loaded data':'could not load data';
+  }
+  show();
+}
+/* ================= Benchmark: RES vs other QCAs (tabs named BM_<STATE>_<SOURCE>) =================
+   Layout: row 1 = entity (RES, OTHERS or each QCA's name), row 2 = metric (DSM/MW, Capacity (MW)), row 3 = FY, then one row per month.
+   Tabs ending in ISTS use the same layout, but the metric is Revenue loss % (any header containing "revenue" or "loss" is read as that value).
+   Any number of entities works: each gets its own colour, and RES can be compared with their average or with one of them. */
+function parseBM(rows,name){
+  const isI=/ISTS$/i.test(String(name||'').trim());
+  const isFY=x=>/^FY\s*\d{2,4}$/i.test((x||'').trim());
+  const hi=rows.findIndex(r=>r.filter(isFY).length>=2);if(hi<1)throw new Error('no FY header');
+  const hdr=rows[hi],ff=a=>{let last='';return hdr.map((_,j)=>{const v=String((a||[])[j]||'').trim();if(v)last=v;return last})};
+  const G=ff(rows[hi-2]),Mt=ff(rows[hi-1]),lab=j=>'FY '+(hdr[j].trim().match(/\d+/)[0].slice(-2));
+  const out={},cols=[],un=[];
+  hdr.forEach((x,j)=>{if(!isFY(x))return;const g=G[j]||'RES',t=Mt[j]||'';
+    const m=/cap/i.test(t)?'cap':/p\s*\/\s*u|paise|per\s*unit/i.test(t)?'pu':(/dsm/i.test(t)||(isI&&/revenue|loss|rev\b|%/i.test(t)))?'dsm':null;
+    if(!m){if(t&&!un.includes(t))un.push(t);return}
+    out[g]=out[g]||{};out[g][lab(j)]=out[g][lab(j)]||{dsm:N.slice(),cap:N.slice(),pu:N.slice()};cols.push({j,g,m,y:lab(j)})});
+  rows.forEach(r=>{const k=M.findIndex(m=>String(r[0]||'').trim().slice(0,3).toLowerCase()===m.toLowerCase());if(k<0)return;
+    cols.forEach(c=>{out[c.g][c.y][c.m][k]=num(r[c.j])})});
+  /* Safety check: DSM/MW that barely moves while "capacity" swings month to month means the two headers are swapped */
+  const cv=a=>{const v=a.filter(x=>x!=null);if(v.length<3)return null;const m=sum(v)/v.length;return m?Math.sqrt(sum(v.map(x=>(x-m)**2))/v.length)/m:null};
+  const warn=[];
+  if(!isI)Object.keys(out).forEach(g=>{const ys=Object.values(out[g]),a=cv(ys.flatMap(y=>y.dsm)),b=cv(ys.flatMap(y=>y.cap));
+    if(a!=null&&b!=null&&a<0.03&&b>0.1){ys.forEach(y=>{const t=y.dsm;y.dsm=y.cap;y.cap=t});warn.push(g)}});
+  const groups=Object.keys(out);if(groups.length<2)throw new Error('need RES and at least one other entity');
+  const res=groups.find(g=>/^RES$/i.test(g))||groups[0];
+  const hasPu=Object.values(out).some(o=>Object.values(o).some(y=>cnt(y.pu)>0));
+  return {groups:[res,...groups.filter(g=>g!==res)],data:out,warn,hasPu,unmatched:un};
+}
+let loadErr='',BMS={},curBM=null,bmYear=null,bmSel=null,bmShow='res',bmCmp='avg',bmMetric='dsm',firstLoad=true,received=null;
+view.bdsm='line';view.bcap='line';
+const CR=CB,CAVG='#c3c7dc'; /* RES = lime, average of others = light grey (dashed) */
+const gname=g=>/^others?$/i.test(g)?'Others':g;
+/* Benchmark metric: DSM/MW, p/u (TN Solar) or revenue loss % (tabs ending in ISTS). */
+const PU_TABS=/TN[\s_-]*SOLAR/i;
+const isI=()=>!!curBM&&/ISTS$/i.test(String(curBM).trim());
+const MK=()=>bmMetric,ML=()=>isI()?'revenue loss':bmMetric==='pu'?'p/u':'DSM/MW';
+const fx=v=>isI()?Number(v).toFixed(2)+'%':bmMetric==='pu'?Number(v).toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2}):nf(v);
+const fv=v=>v==null?'—':fx(v);
+const fc=v=>v==null?'—':nf(v);
+const gchip=(o,r)=>o==null||r==null?'':chip(chg(o,r));
+const ecol=(X,g)=>g===X.res?CR:PAL[X.os.indexOf(g)%PAL.length];
+
+function bmCtx(){
+  const B=BMS[curBM],res=B.groups[0],os=B.groups.slice(1),D=B.data;
+  const has=(g,y)=>cnt((((D[g]||{})[y]||{})[MK()])||N)>0;
+  const yrs=[...new Set(B.groups.flatMap(g=>Object.keys(D[g])))].sort().filter(y=>has(res,y)&&os.some(g=>has(g,y)));
+  if(bmCmp!=='avg'&&!os.includes(bmCmp))bmCmp='avg';
+  const multi=os.length>1,cmpName=bmCmp==='avg'?(multi?'Others (avg)':gname(os[0])):gname(bmCmp);
+  return {B,res,os,D,yrs,multi,oName:cmpName,cmpCol:bmCmp==='avg'?(multi?CAVG:PAL[0]):PAL[os.indexOf(bmCmp)%PAL.length]};
+}
+/* RES series, each other entity, the others' average (DSM/MW) or total (capacity), and the chosen comparator */
+function bser(X,y,key){
+  const get=g=>((X.D[g]||{})[y]||{})[key]||N;
+  const res=get(X.res),each=X.os.map(g=>({g,d:get(g)}));
+  const oth=M.map((m,i)=>{const v=each.map(e=>e.d[i]).filter(x=>x!=null);if(!v.length)return null;return key==='cap'?sum(v):sum(v)/v.length});
+  const cmp=bmCmp==='avg'?oth:get(bmCmp);
+  return {res,oth,each,cmp};
+}
+function bcmp(X,y){
+  const s=bser(X,y,MK()),idx=M.map((m,i)=>i).filter(i=>s.res[i]!=null&&s.cmp[i]!=null);
+  const avg=(a,f)=>{const v=idx.filter(f).map(i=>a[i]);return v.length?sum(v)/v.length:null};
+  const all=()=>true,isS=i=>SEASON.includes(i),isO=i=>!SEASON.includes(i);
+  return {y,s,idx,n:idx.length,full:idx.length===12,r:avg(s.res,all),o:avg(s.cmp,all),rS:avg(s.res,isS),oS:avg(s.cmp,isS),rO:avg(s.res,isO),oO:avg(s.cmp,isO)};
+}
+/* every entity's average per month over the months all of them reported; lowest = rank 1 */
+function brank(X,y){
+  const gs=[X.res,...X.os],get=g=>((X.D[g]||{})[y]||{})[MK()]||N;
+  const idx=M.map((m,i)=>i).filter(i=>gs.every(g=>get(g)[i]!=null));
+  const list=gs.map(g=>({g,v:idx.length?sum(idx.map(i=>get(g)[i]))/idx.length:null})).filter(e=>e.v!=null).sort((a,b)=>a.v-b.v);
+  list.forEach((e,k)=>e.rank=k+1);return {list,idx};
+}
+const bseries=(X,s,withAvg)=>[{n:'RES',c:CR,d:s.res}].concat(s.each.map(e=>({n:gname(e.g),c:ecol(X,e.g),d:e.d})),withAvg&&X.multi?[{n:'Others (avg)',c:CAVG,d:s.oth,dash:true}]:[]);
+const blegend=(id,S)=>{document.getElementById(id).innerHTML=S.map(q=>`<span><i ${q.dash?'class="dash" style="background:repeating-linear-gradient(90deg,'+q.c+' 0 4px,transparent 4px 7px)"':`style="background:${q.c}"`}></i>${q.n}</span>`).join('')};
+
+const ycolB=y=>{const i=bmSel?bmSel.indexOf(y):-1;return i<0?CX:i===bmSel.length-1?CB:PAL[i%PAL.length]};
+function bmToggle(y){if(!bmSel)bmSel=[];const on=bmSel.includes(y);if(on&&bmSel.length<2)return;bmSel=on?bmSel.filter(x=>x!==y):[...bmSel,y];renderBM()}
+function bmPicker(X){
+  bmSel=(bmSel||[]).filter(y=>X.yrs.includes(y));
+  if(!bmSel.length)bmSel=[X.yrs.includes(bmYear)?bmYear:X.yrs[X.yrs.length-1]];
+  bmSel=X.yrs.filter(y=>bmSel.includes(y));bmYear=bmSel[bmSel.length-1];
+  const box=document.getElementById('bmYears');box.innerHTML='';
+  X.yrs.forEach(y=>{const on=bmSel.includes(y),b=document.createElement('button');b.className='pill yr'+(on?' on':'');b.textContent=y;b.setAttribute('aria-pressed',on);
+    if(on&&bmSel.length>1){const c=ycolB(y);b.style.background=c;b.style.borderColor=c;b.style.color=c===CA?'#fff':'#080b19'}
+    b.onclick=()=>bmToggle(y);box.appendChild(b)});
+  if(X.yrs.length>2){const a=document.createElement('button');a.className='pill';a.textContent=bmSel.length===X.yrs.length?'Latest only':'All years';
+    a.onclick=()=>{bmSel=bmSel.length===X.yrs.length?[X.yrs[X.yrs.length-1]]:X.yrs.slice();renderBM()};box.appendChild(a)}
+  const w=document.getElementById('bmCmpWrap'),s=document.getElementById('bmCmp');
+  w.style.display=X.multi?'':'none';
+  if(X.multi){s.innerHTML='';s.appendChild(new Option('Average of others','avg'));X.os.forEach(g=>s.appendChild(new Option(gname(g),g)));s.value=bmCmp;
+    s.onchange=()=>{bmCmp=s.value;renderBM()}}
+}
+
+function bmKpis(X,c){
+  const per=c.full?'12 months':`${M[c.idx[0]]}–${M[c.idx[c.n-1]]}, same months`;
+  const beat=c.idx.filter(i=>c.s.res[i]<c.s.cmp[i]).length;
+  const cp=bser(X,c.y,'cap'),ca=a=>{const v=a.filter(x=>x!=null);return v.length?sum(v)/v.length:null},capR=ca(cp.res),capO=ca(cp.oth);
+  const share=capR!=null&&capO!=null?capR/(capR+capO)*100:null,od=`<i style="display:inline-block;width:8px;height:8px;border-radius:2px;background:${X.cmpCol};margin-right:5px"></i>`;
+  const rk=brank(X,c.y),me=rk.list.find(e=>e.g===X.res);
+  document.getElementById('bmKpis').innerHTML=`
+   <div class="kpi"><small>RES avg ${ML()} / month · ${c.y}</small><b>${fv(c.r)}<span> /month</span></b><em>${od}${X.oName}: ${fv(c.o)} ${gchip(c.o,c.r)}<br>${per}</em></div>`+
+   (X.multi&&me?`<div class="kpi"><small>RES rank · ${c.y}</small><b class="${me.rank===1?'good':me.rank===rk.list.length?'warn':''}">#${me.rank}<span> of ${rk.list.length}</span></b><em>Lowest ${ML()} = #1 · best: ${gname(rk.list[0].g)} (${fx(rk.list[0].v)})</em></div>`:'')+`
+   <div class="kpi"><small>${hiLbl()} · avg / month</small><b>${fv(c.rS)}<span> /month</span></b><em>${od}${X.oName}: ${fv(c.oS)} ${gchip(c.oS,c.rS)}</em></div>
+   <div class="kpi"><small>${loLbl()} · avg / month</small><b>${fv(c.rO)}<span> /month</span></b><em>${od}${X.oName}: ${fv(c.oO)} ${gchip(c.oO,c.rO)}</em></div>
+   <div class="kpi"><small>Months RES below ${X.oName}</small><b class="${beat*2>=c.n?'good':'warn'}">${beat}<span> of ${c.n}</span></b><em>Lower ${ML()} is better</em></div>`+
+   (capR!=null?`<div class="kpi"><small>Capacity · ${c.y}</small><b>${fc(capR)}<span> MW</span></b><em>${X.multi?'Others total':gname(X.os[0])}: ${fc(capO)} MW${share!=null?`<br>RES is ${share.toFixed(0)}% of combined`:''}</em></div>`:'');
+}
+
+function bmInsights(X,c){
+  const L=[],on=X.oName.toLowerCase(),g=chg(c.o,c.r);
+  L.push({k:g<=0?'g':'b',h:'Overall',t:`In ${c.y}, RES averaged <b>${fx(c.r)}</b> ${ML()} per month against <b>${fx(c.o)}</b> for ${X.oName}: <b class="${g<=0?'good':'warn'}">${Math.abs(g).toFixed(1)}% ${g<=0?'lower':'higher'}</b>${c.full?'':' over the same months'}.`});
+  if(X.multi){const rk=brank(X,c.y),me=rk.list.find(e=>e.g===X.res);if(me){const ahead=rk.list.slice(0,me.rank-1).map(e=>gname(e.g));
+    L.push({k:me.rank===1?'g':me.rank===rk.list.length?'b':'p',h:'Ranking',t:`RES ranks <b>#${me.rank} of ${rk.list.length}</b> on average ${ML()} per month${rk.idx.length<12?` (${rk.idx.length} months all reported)`:''}. `+(ahead.length?`Lower than RES: <b>${ahead.join(', ')}</b>.`:'No entity is lower than RES.')})}}
+  const better=c.idx.filter(i=>c.s.res[i]<c.s.cmp[i]);
+  L.push({k:better.length*2>=c.n?'g':'b',h:'Months RES did better',t:better.length?`RES was below ${X.oName} in <b>${better.length} of ${c.n}</b> months (${better.map(i=>M[i]).join(', ')}).`:`RES was above ${X.oName} in <b>all ${c.n}</b> months.`});
+  const d=c.idx.map(i=>({i,v:c.s.res[i]-c.s.cmp[i]})).sort((a,b)=>b.v-a.v),w=d[0],bt=d[d.length-1];
+  if(w&&w.v>0)L.push({k:'b',h:'Widest gap',t:`<b>${M[w.i]}</b>: RES ${fx(c.s.res[w.i])} vs ${fx(c.s.cmp[w.i])} (${pc(chg(c.s.cmp[w.i],c.s.res[w.i]))}). Worth a look at forecasting for this month.`});
+  if(bt&&bt.v<0)L.push({k:'g',h:'Best month vs market',t:`<b>${M[bt.i]}</b>: RES ${fx(c.s.res[bt.i])} vs ${fx(c.s.cmp[bt.i])} (${pc(chg(c.s.cmp[bt.i],c.s.res[bt.i]))}).`});
+  if(c.rS!=null&&c.rO!=null&&c.oS&&c.oO){const gS=chg(c.oS,c.rS),gO=chg(c.oO,c.rO);
+    L.push({k:'p',h:`By season${SZ.label?' · '+SZ.label:''}`,t:`${hiLbl()}: RES <b class="${gS<=0?'good':'warn'}">${pc(gS)}</b> vs ${X.oName}. ${loLbl()}: <b class="${gO<=0?'good':'warn'}">${pc(gO)}</b>. RES does relatively ${gS<gO?'better':'worse'} in the ${SZ.hiName.toLowerCase()} months.`})}
+  const tr=X.yrs.map(y=>{const k=bcmp(X,y);return {y,g:chg(k.o,k.r),part:!k.full}});
+  if(tr.length>=2){const i=tr.findIndex(t=>t.y===c.y),prev=i>0?tr[i-1]:null;
+    L.push({k:'',h:`Gap to ${X.oName} by year`,t:tr.map(t=>`${t.y} <b class="${t.g<=0?'good':'warn'}">${pc(t.g)}</b>${t.part?'*':''}`).join(' → ')+(prev?`. ${c.y} is ${tr[i].g<prev.g?'better':'worse'} than ${prev.y}.`:'.')+(tr.some(t=>t.part)?' * part year, same months.':'')})}
+  L.push({k:'',h:'Fair comparison',t:isI()?`Revenue loss % is already relative to revenue, so RES can be compared with ${X.multi?'each QCA':on} directly. Percentages in the chips are relative changes in that %, not percentage points.`:bmMetric==='pu'?`p/u is DSM per unit of energy, so RES can be compared with ${X.multi?'each QCA':on} even though their sizes differ.`:`DSM/MW is per MW, so RES can be compared with ${X.multi?'each QCA':on} even though the capacities differ.`});
+  document.getElementById('bIns').innerHTML=L.map(x=>`<li class="${x.k}"><small>${x.h}</small>${x.t}</li>`).join('');
+}
+
+/* shared drawing for benchmark charts */
+function bTip(X,S,i,unit){
+  const r=S[0].d[i],cs=bser(X,bmYear,unit?'cap':MK()).cmp,o=cs[i];
+  return `<b>${M[i]} · ${bmYear}</b>`+S.map(q=>`<br>${dot(q.c)} ${q.n}: ${q.d[i]==null?'—':(unit?nf(q.d[i]):fx(q.d[i]))+unit}`).join('')+(r!=null&&o!=null&&unit===''?`<br>RES vs ${X.oName}: ${pc(chg(o,r))}`:'');
+}
+function bAxis(svg,W,H,l,r,t,bt,lo,hi,Y,f){f=f||nf;for(let k=0;k<=4;k++){const v=lo+(hi-lo)*k/4,y=Y(v);el('line',{x1:l,x2:W-r,y1:y,y2:y,stroke:'rgba(255,255,255,.07)'},svg);el('text',{x:l-8,y:y+4,'text-anchor':'end'},svg).textContent=f(v)}}
+function bLine(X,id,S,unit,band){
+  const W=1000,H=320,l=64,r=16,t=16,bt=34,svg=el('svg',{viewBox:`0 0 ${W} ${H}`,role:'img','aria-label':'Monthly comparison of RES and other QCAs'});
+  const all=S.flatMap(q=>q.d).filter(x=>x!=null);if(!all.length){document.getElementById(id).innerHTML='<p class="sub">No data for this year.</p>';return}
+  const hi=Math.max(...all)*1.12||1,lo=0,X_=i=>l+(W-l-r)*i/11,Y=v=>t+(H-t-bt)*(1-(v-lo)/(hi-lo));
+  bAxis(svg,W,H,l,r,t,bt,lo,hi,Y,unit?nf:fx);
+  if(band){const s0=Math.min(...SEASON),s1=Math.max(...SEASON);
+    el('rect',{x:X_(s0)-(W-l-r)/22,y:t,width:(W-l-r)/11*(s1-s0+1),height:H-t-bt,fill:'rgba(131,72,232,.06)'},svg);
+    el('text',{x:X_((s0+s1)/2),y:t+12,'text-anchor':'middle',style:'fill:#6c6f8f'},svg).textContent=SZ.band}
+  M.forEach((m,i)=>el('text',{x:X_(i),y:H-10,'text-anchor':'middle'},svg).textContent=m);
+  S.slice().reverse().forEach(q=>{const si=S.indexOf(q),p=q.d.map((x,i)=>x==null?null:[X_(i),Y(x)]).filter(Boolean);if(!p.length)return;
+    el('path',{d:'M'+p.join('L'),fill:'none',stroke:q.c,'stroke-width':si?2:3,'stroke-linejoin':'round','stroke-dasharray':q.dash?'6 4':''},svg);
+    if(!q.dash)p.forEach(a=>el('circle',{cx:a[0],cy:a[1],r:si?3:4,fill:'#080b19',stroke:q.c,'stroke-width':2},svg));
+    if(labels&&(si===0||S.length<=2))q.d.forEach((x,i)=>{if(x!=null)el('text',{x:X_(i),y:Y(x)+(si?16:-10),'text-anchor':'middle',class:'v'},svg).textContent=(unit?nf:fx)(x)})});
+  M.forEach((m,i)=>{const h=el('rect',{x:X_(i)-(W-l-r)/22,y:t,width:(W-l-r)/11,height:H-t-bt,fill:'transparent'},svg);
+    h.onmousemove=e=>tipShow(e,bTip(X,S,i,unit));h.onmouseleave=tipHide});
+  put(id,svg);
+}
+function bBars(X,id,S,unit){
+  S=S.filter(q=>!q.dash);
+  const W=1000,H=320,l=64,r=16,t=16,bt=34,svg=el('svg',{viewBox:`0 0 ${W} ${H}`,role:'img','aria-label':'Monthly comparison bars of RES and other QCAs'});
+  const all=S.flatMap(q=>q.d).filter(x=>x!=null);if(!all.length){document.getElementById(id).innerHTML='<p class="sub">No data for this year.</p>';return}
+  const hi=Math.max(...all)*1.12||1,Y=v=>t+(H-t-bt)*(1-v/hi),bw=(W-l-r)/12,w=bw*.8/S.length;
+  bAxis(svg,W,H,l,r,t,bt,0,hi,Y,unit?nf:fx);
+  M.forEach((m,i)=>{const cx=l+bw*i;el('text',{x:cx+bw/2,y:H-10,'text-anchor':'middle'},svg).textContent=m;
+    S.forEach((q,si)=>{const v=q.d[i];if(v==null)return;const x=cx+bw*.1+w*si,y=Y(v);
+      el('rect',{x,y,width:Math.max(w-2,1),height:Y(0)-y,rx:Math.min(3,w/3),fill:q.c},svg);
+      if(labels&&S.length<=2)el('text',{x:x+(w-2)/2,y:y-5,'text-anchor':'middle',class:'v',style:'font-size:9px'},svg).textContent=(unit?nf:fx)(v)});
+    const h=el('rect',{x:cx,y:t,width:bw,height:H-t-bt,fill:'transparent'},svg);h.onmousemove=e=>tipShow(e,bTip(X,S,i,unit));h.onmouseleave=tipHide});
+  put(id,svg);
+}
+/* gap: RES minus the comparator, per month */
+function bGap(X,c){
+  const W=1000,H=260,l=64,r=16,t=16,bt=34,svg=el('svg',{viewBox:`0 0 ${W} ${H}`,role:'img','aria-label':'Monthly gap between RES and other QCAs'});
+  const d=M.map((m,i)=>c.s.res[i]==null||c.s.cmp[i]==null?null:c.s.res[i]-c.s.cmp[i]);
+  const mx=Math.max(...d.filter(x=>x!=null).map(Math.abs))*1.2||1,mid=t+(H-t-bt)/2,sc=(H-t-bt)/2/mx,bw=(W-l-r)/12;
+  [-1,0,1].forEach(k=>{const y=mid-k*mx*sc;el('line',{x1:l,x2:W-r,y1:y,y2:y,stroke:k?'rgba(255,255,255,.07)':'rgba(255,255,255,.3)'},svg);
+    el('text',{x:l-8,y:y+4,'text-anchor':'end'},svg).textContent=(k>0?'+':k<0?'−':'')+fx(Math.abs(k*mx))});
+  M.forEach((m,i)=>{const cx=l+bw*i+bw/2;el('text',{x:cx,y:H-10,'text-anchor':'middle'},svg).textContent=m;const x=d[i];if(x==null)return;
+    const h=Math.max(Math.abs(x)*sc,2),y=x>=0?mid-h:mid,p=chg(c.s.cmp[i],c.s.res[i]);
+    const rc=el('rect',{x:cx-bw*.28,y,width:bw*.56,height:h,rx:4,fill:x<=0?CB:BAD},svg);
+    if(labels||Math.abs(p)>=25)el('text',{x:cx,y:x>=0?y-6:y+h+13,'text-anchor':'middle',class:'v'},svg).textContent=pc(p);
+    rc.onmousemove=e=>tipShow(e,`<b>${m} · ${c.y}</b><br>${dot(CR)} RES: ${fx(c.s.res[i])}<br>${dot(X.cmpCol)} ${X.oName}: ${fx(c.s.cmp[i])}<br>Gap: ${x>0?'+':''}${fx(x)} (${pc(p)})`);rc.onmouseleave=tipHide});
+  put('b2',svg);document.getElementById('bt2').textContent=`${c.y} · RES − ${X.oName}`;
+}
+/* ranking for the selected year: one bar per entity, lowest first */
+function bRank(X,c){
+  const rk=brank(X,c.y),W=1000,bh=30,gap=14,l=150,r=90,t=6,bt=26,H=t+bt+rk.list.length*(bh+gap);
+  const svg=el('svg',{viewBox:`0 0 ${W} ${H}`,role:'img','aria-label':'Ranking of entities by average value per month'});
+  if(!rk.list.length){document.getElementById('b5').innerHTML='<p class="sub">No month that every entity reported.</p>';return}
+  const hi=Math.max(...rk.list.map(e=>e.v))*1.05,Xs=v=>l+(W-l-r)*v/hi;
+  [0,.25,.5,.75,1].forEach(k=>{const x=Xs(hi*k);el('line',{x1:x,x2:x,y1:t,y2:H-bt,stroke:'rgba(255,255,255,.07)'},svg);el('text',{x,y:H-8,'text-anchor':'middle'},svg).textContent=fx(hi*k)});
+  rk.list.forEach((e,k)=>{const y=t+k*(bh+gap)+gap/2,isR=e.g===X.res;
+    el('text',{x:l-12,y:y+bh/2+4,'text-anchor':'end',style:isR?'fill:#f2f3f8;font-weight:600':''},svg).textContent=`#${e.rank}  ${gname(e.g)}`;
+    el('rect',{x:Xs(0),y,width:Math.max(Xs(e.v)-Xs(0),2),height:bh,rx:4,fill:ecol(X,e.g),opacity:isR?1:.8},svg);
+    el('text',{x:Xs(e.v)+8,y:y+bh/2+4,class:'v'},svg).textContent=fx(e.v);
+    const h=el('rect',{x:l,y,width:W-l-r,height:bh,fill:'transparent'},svg);const rv=rk.list.find(q=>q.g===X.res);
+    h.onmousemove=ev=>tipShow(ev,`<b>#${e.rank} ${gname(e.g)} · ${c.y}</b><br>${fx(e.v)} ${ML()} per month`+(!isR&&rv?`<br>RES vs ${gname(e.g)}: ${pc(chg(e.v,rv.v))}`:''));h.onmouseleave=tipHide});
+  put('b5',svg);
+  document.getElementById('bt5r').textContent=`${c.y} · avg ${ML()} per month${rk.idx.length<12?` · ${M[rk.idx[0]]}–${M[rk.idx[rk.idx.length-1]]}, months all reported`:''}`;
+}
+/* average per month by year: every entity, with RES's gap to the comparator above each group */
+function bYearly(X){
+  const gs=[X.res,...X.os],W=1000,H=300,l=64,r=16,t=26,bt=34,svg=el('svg',{viewBox:`0 0 ${W} ${H}`,role:'img','aria-label':'Average per month by year for each entity'});
+  const avgOf=(g,y,idx)=>{const d=((X.D[g]||{})[y]||{})[MK()]||N,v=idx.filter(i=>d[i]!=null).map(i=>d[i]);return v.length?sum(v)/v.length:null};
+  const rows=X.yrs.map(y=>{const k=bcmp(X,y);return {y,k,vals:gs.map(g=>({g,v:avgOf(g,y,k.idx)}))}});
+  const hi=Math.max(...rows.flatMap(q=>q.vals.map(e=>e.v)).filter(x=>x!=null))*1.18||1;
+  const Y=v=>t+(H-t-bt)*(1-v/hi),gw=(W-l-r)/rows.length,w=Math.min(gw*.8/gs.length,60);
+  bAxis(svg,W,H,l,r,t,bt,0,hi,Y,fx);
+  rows.forEach((q,i)=>{const cx=l+gw*i+gw/2,on=bmSel.includes(q.y),x0=cx-w*gs.length/2;
+    el('text',{x:cx,y:H-10,'text-anchor':'middle',style:on?'fill:#f2f3f8':''},svg).textContent=q.y+(q.k.full?'':'*');
+    q.vals.forEach((e,si)=>{if(e.v==null)return;const x=x0+w*si,y=Y(e.v);
+      el('rect',{x:x+1,y,width:w-2,height:Y(0)-y,rx:3,fill:ecol(X,e.g),opacity:on?1:.5},svg);
+      if(labels&&gs.length<=3)el('text',{x:x+w/2,y:y-5,'text-anchor':'middle',class:'v',style:'font-size:9px'},svg).textContent=fx(e.v)});
+    const g=chg(q.k.o,q.k.r),top=Y(Math.max(...q.vals.map(e=>e.v||0)));
+    el('text',{x:cx,y:top-(labels?20:8),'text-anchor':'middle',style:`fill:${g<=0?CB:BAD};font-size:11px`},svg).textContent=pc(g);
+    const h=el('rect',{x:cx-gw/2,y:t,width:gw,height:H-t-bt,fill:'transparent',style:'cursor:pointer'},svg);
+    h.onmousemove=ev=>tipShow(ev,`<b>${q.y}</b>${q.k.full?'':` (${M[q.k.idx[0]]}–${M[q.k.idx[q.k.n-1]]})`}`+q.vals.map(e=>`<br>${dot(ecol(X,e.g))} ${e.g===X.res?'RES':gname(e.g)}: ${fv(e.v)}/month`).join('')+(X.multi&&bmCmp==='avg'?`<br>${dot(CAVG)} Others (avg): ${fv(q.k.o)}/month`:'')+`<br>RES vs ${X.oName}: ${pc(g)}<br><i>Click to add or remove this year</i>`);
+    h.onmouseleave=tipHide;h.onclick=()=>{tipHide();bmToggle(q.y)}});
+  put('b3',svg);
+  document.getElementById('bt3').textContent=`% above each group = RES vs ${X.oName}`;
+}
+/* table for the selected year: every entity side by side, plus the comparator and RES's gap */
+function bTable(X,c){
+  const s=c.s,gs=[X.res,...X.os],cols=gs.map(g=>({n:g===X.res?'RES':gname(g),c:ecol(X,g),d:g===X.res?s.res:s.each.find(e=>e.g===g).d}));
+  if(X.multi&&bmCmp==='avg')cols.push({n:'Others (avg)',c:CAVG,d:s.oth});
+  let h=`<thead><tr><th>Month</th>${cols.map(q=>`<th style="color:${q.c}">${q.n}</th>`).join('')}<th>RES vs ${X.oName}</th>${X.multi?'<th>RES rank</th>':''}</tr></thead><tbody>`;
+  const gets=gs.map(g=>g===X.res?s.res:s.each.find(e=>e.g===g).d);
+  M.forEach((m,i)=>{const r=s.res[i],o=s.cmp[i],g=r!=null&&o!=null?chg(o,r):null;
+    let rank='—';if(X.multi&&gets.every(d=>d[i]!=null))rank='#'+(1+gets.filter(d=>d[i]<r).length)+' of '+gets.length;
+    h+=`<tr><td>${m}${SEASON.includes(i)?' <span style="color:#8b6fe0">●</span>':''}</td>${cols.map(q=>`<td class="sel">${fv(q.d[i])}</td>`).join('')}<td class="${g==null?'':g<=0?'good':'warn'}">${g==null?'—':pc(g)}</td>${X.multi?`<td>${rank}</td>`:''}</tr>`});
+  const avgIdx=d=>{const v=c.idx.map(i=>d[i]).filter(x=>x!=null);return v.length?sum(v)/v.length:null};
+  h+=`<tr class="tot"><td>Avg / month</td>${cols.map(q=>`<td>${fv(avgIdx(q.d))}</td>`).join('')}<td class="${c.r<=c.o?'good':'warn'}">${pc(chg(c.o,c.r))}${c.full?'':'*'}</td>${X.multi?'<td></td>':''}</tr></tbody>`;
+  document.getElementById('bmt').innerHTML=h;
+  document.getElementById('bt6').textContent=`${ML()} · ${c.y} · ● = ${SZ.hiName===SZ.hiRange?'season':SZ.hiName.toLowerCase()} month${c.full?'':' · * same months'}`;
+}
+function renderBM(){
+  if(!curBM||!BMS[curBM])return;
+  const puOK=PU_TABS.test(String(curBM).trim()),hasPu=BMS[curBM].hasPu;if(!puOK||!hasPu)bmMetric='dsm';
+  const mw=document.getElementById('bmMetWrap');mw.style.display=puOK?'':'none';
+  mw.querySelectorAll('button').forEach(b=>{const m=b.dataset.m,on=m===bmMetric,dis=m==='pu'&&!hasPu;
+    b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);b.disabled=dis;
+    b.title=dis?'No p/u columns found in '+curBM+' (row 2 header should read p/u)':'';
+    b.onclick=()=>{if(dis||on)return;bmMetric=m;renderBM()}});
+  document.querySelectorAll('.bmM').forEach(e=>e.textContent=ML());
+  const X=bmCtx(),wb=document.getElementById('bmWarn');
+  wb.hidden=!X.B.warn.length;
+  wb.textContent=X.B.warn.length?`Check the sheet: in ${curBM}, the “DSM/MW” and “Capacity (MW)” headers for ${X.B.warn.join(', ')} look swapped (the DSM/MW columns hold near-constant values that look like capacity). The dashboard shows them the right way round; please swap the headers in the sheet.`:'';
+  document.getElementById('bmSrc').textContent=curBM;
+  document.getElementById('rankPanel').hidden=!X.multi;
+  if(!X.yrs.length){
+    ['b1','b2','b3','b4','b5','bIns','bmt','blg1','blg3','blg4'].forEach(id=>{const e=document.getElementById(id);if(e)e.innerHTML=''});
+    document.getElementById('bmKpis').innerHTML=`<div class="kpi"><small>No data</small><b>—</b><em>Need a year with both RES and other QCA values for ${ML()}.${X.B.unmatched&&X.B.unmatched.length?' Row-2 headers not recognised: '+X.B.unmatched.join(', ')+'.':''}</em></div>`;return}
+  document.getElementById('bmShowSeg').style.display='none';
+  bmPicker(X);
+  if(bmSel.length>1){renderBMMulti(X);return}
+  document.getElementById('bSub2').innerHTML=`RES <em class="bmM">${ML()}</em> minus the others’. Lime bars: RES lower (better). Red bars: RES higher (worse).`;
+  const c=bcmp(X,bmYear),sd=bser(X,bmYear,MK()),sc=bser(X,bmYear,'cap');
+  const S1=bseries(X,sd,bmCmp==='avg'),S4=bseries(X,sc,false);
+  const hasCap=[sc.res,...sc.each.map(e=>e.d)].some(a=>cnt(a)>0);
+  document.getElementById('capPanel').hidden=!hasCap;
+  document.getElementById('bt1').textContent=`${bmYear} · ${X.multi?'all entities':'RES vs '+X.oName}`;
+  document.getElementById('bt4').textContent=`MW · ${bmYear}`;
+  blegend('blg1',view.bdsm==='bar'?S1.filter(q=>!q.dash):S1);blegend('blg3',S4.map(q=>({n:q.n,c:q.c})));blegend('blg4',S4);
+  bmKpis(X,c);bmInsights(X,c);
+  view.bdsm==='bar'?bBars(X,'b1',S1,''):bLine(X,'b1',S1,'',true);
+  bGap(X,c);if(X.multi)bRank(X,c);bYearly(X);
+  if(hasCap)view.bcap==='bar'?bBars(X,'b4',S4,' MW'):bLine(X,'b4',S4,' MW',false);
+  bTable(X,c);
+}
+
+/* ===== Multi-year mode for the benchmark tabs (2+ years selected): RES vs the chosen comparator, one colour per year ===== */
+const sgn=v=>(v>0?'+':v<0?'−':'')+fx(Math.abs(v));
+function bMulti(id,S,f,type,tipFn){
+  const c=document.getElementById(id),W=1000,H=320,l=64,r=16,t=16,bt=34,svg=el('svg',{viewBox:`0 0 ${W} ${H}`,role:'img','aria-label':'Year comparison chart'});
+  const all=S.flatMap(q=>q.d).filter(x=>x!=null);
+  if(!all.length){c.innerHTML='<p class="sub">No data for the selected years.</p>';return}
+  let lo=Math.min(0,...all),hi=Math.max(0,...all);if(hi===lo)hi=lo+1;const p=(hi-lo)*.12;if(hi>0)hi+=p;if(lo<0)lo-=p;
+  const bw=(W-l-r)/12,cx=i=>l+bw*(i+.5),Y=v=>t+(H-t-bt)*(1-(v-lo)/(hi-lo)),z=Y(0);
+  bAxis(svg,W,H,l,r,t,bt,lo,hi,Y,f);
+  if(lo<0)el('line',{x1:l,x2:W-r,y1:z,y2:z,stroke:'rgba(255,255,255,.35)'},svg);
+  M.forEach((m,i)=>el('text',{x:cx(i),y:H-10,'text-anchor':'middle'},svg).textContent=m);
+  if(type==='bar'){const w=bw*.8/S.length;
+    S.forEach((q,si)=>q.d.forEach((v,i)=>{if(v==null)return;const yv=Y(v),y=Math.min(yv,z);
+      el('rect',{x:cx(i)-bw*.4+w*si,y,width:Math.max(w-2,1),height:Math.max(Math.abs(z-yv),1.5),rx:Math.min(3,w/3),fill:q.c,opacity:q.dash?.45:1},svg);
+      if(labels&&S.length<=3)el('text',{x:cx(i)-bw*.4+w*si+(w-2)/2,y:v>=0?y-5:y+Math.abs(z-yv)+12,'text-anchor':'middle',class:'v',style:'font-size:9px'},svg).textContent=f(v)}))}
+  else S.forEach(q=>{const pts=q.d.map((v,i)=>v==null?null:[cx(i),Y(v)]).filter(Boolean);if(!pts.length)return;
+    el('path',{d:'M'+pts.join('L'),fill:'none',stroke:q.c,'stroke-width':q.dash?1.8:2.6,'stroke-linejoin':'round','stroke-dasharray':q.dash?'6 4':''},svg);
+    if(!q.dash)pts.forEach(a=>el('circle',{cx:a[0],cy:a[1],r:3.5,fill:'#080b19',stroke:q.c,'stroke-width':2},svg));
+    if(labels&&S.length<=3&&!q.dash)q.d.forEach((v,i)=>{if(v!=null)el('text',{x:cx(i),y:Y(v)-9,'text-anchor':'middle',class:'v'},svg).textContent=f(v)})});
+  M.forEach((m,i)=>{const h=el('rect',{x:l+bw*i,y:t,width:bw,height:H-t-bt,fill:'transparent'},svg);h.onmousemove=e=>tipShow(e,tipFn(i));h.onmouseleave=tipHide});
+  c.innerHTML='';c.appendChild(svg);
+}
+function bmYS(X,y){const s=bser(X,y,MK());
+  return {y,c:ycolB(y),res:s.res,cmp:s.cmp,gap:s.res.map((v,i)=>v==null||s.cmp[i]==null?null:v-s.cmp[i]),cap:bser(X,y,'cap').res,k:bcmp(X,y)}}
+function renderBMMulti(X){
+  const D=bmSel.map(y=>bmYS(X,y)),F=D[0],L=D[D.length-1],ys=bmSel.join(' · '),on=X.oName;
+  document.getElementById('bmShowSeg').style.display='';
+  document.querySelectorAll('#bmShowSeg button').forEach(b=>b.classList.toggle('on',b.dataset.s===bmShow));
+  const per=k=>!k.n?'no common months':k.full?'12 months':`${M[k.idx[0]]}–${M[k.idx[k.n-1]]}, same months`;
+  const od=`<i style="display:inline-block;width:8px;height:8px;border-radius:2px;background:${X.cmpCol};margin-right:5px"></i>`;
+  const avg=(a,ix)=>ix.length?sum(ix.map(i=>a[i]))/ix.length:null;
+  const cm=M.map((m,i)=>i).filter(i=>F.res[i]!=null&&L.res[i]!=null),aF=avg(F.res,cm),aL=avg(L.res,cm),dch=aF?chg(aF,aL):null;
+  const gF=F.k.r!=null?chg(F.k.o,F.k.r):null,gL=L.k.r!=null?chg(L.k.o,L.k.r):null;
+  /* KPIs */
+  document.getElementById('bmKpis').innerHTML=D.slice(-5).map(q=>`<div class="kpi" style="border-left-color:${q.c}"><small>${q.y} · RES avg ${ML()} / month</small><b>${fv(q.k.r)}<span> /month</span></b><em>${od}${on}: ${fv(q.k.o)} ${gchip(q.k.o,q.k.r)}<br>${per(q.k)}</em></div>`).join('')+
+   (dch!=null?`<div class="kpi"><small>RES ${L.y} vs ${F.y}</small><b class="${dch<=0?'good':'warn'}">${dch<=0?'↓':'↑'} ${Math.abs(dch).toFixed(1)}<span>%</span></b><em>${fv(aF)} → ${fv(aL)} · same ${cm.length} months</em></div>`:'')+
+   (gF!=null&&gL!=null?`<div class="kpi"><small>Gap to ${on}</small><b class="${gL<=0?'good':'warn'}">${pc(gL)}</b><em>${F.y}: ${pc(gF)} → ${L.y}: ${pc(gL)}</em></div>`:'');
+  /* Insights */
+  const I=[];
+  const tr=D.filter(q=>q.k.r!=null),best=tr.length?tr.reduce((p,q)=>q.k.r<p.k.r?q:p):null;
+  if(tr.length)I.push({k:'p',h:`RES avg ${ML()} by year`,t:tr.map(q=>`${q.y} <b>${fv(q.k.r)}</b>${q.k.full?'':'*'}`).join(' → ')+`. Lowest: <b>${best.y}</b>.${tr.some(q=>!q.k.full)?' * part year, months both RES and '+on+' reported.':''}`});
+  const gs=D.filter(q=>q.k.r!=null).map(q=>({y:q.y,g:chg(q.k.o,q.k.r)}));
+  if(gs.length>1){const a=gs[gs.length-2],b=gs[gs.length-1];
+    I.push({k:b.g<a.g?'g':'b',h:`Gap to ${on}`,t:gs.map(q=>`${q.y} <b class="${q.g<=0?'good':'warn'}">${pc(q.g)}</b>`).join(' → ')+`. ${b.y} is <b>${b.g<a.g?'better':'worse'}</b> than ${a.y} relative to ${on}.`})}
+  const wins=D.map(q=>({y:q.y,w:q.k.idx.filter(i=>q.res[i]<q.cmp[i]).length,n:q.k.n}));
+  I.push({k:'',h:`Months RES was below ${on}`,t:wins.map(q=>`${q.y} <b>${q.w}/${q.n}</b>`).join(' → ')+'. Lower is better.'});
+  if(cm.length>1){const d=cm.map(i=>({i,v:L.res[i]-F.res[i]})).sort((a,b)=>a.v-b.v),imp=cm.filter(i=>L.res[i]<F.res[i]).length;
+    I.push({k:imp*2>=cm.length?'g':'b',h:`${L.y} vs ${F.y} by month`,t:`RES improved in <b>${imp} of ${cm.length}</b> common months. `+(d[0].v<0?`Biggest improvement: <b>${M[d[0].i]}</b> (${fx(F.res[d[0].i])} → ${fx(L.res[d[0].i])}). `:'')+(d[d.length-1].v>0?`Biggest deterioration: <b>${M[d[d.length-1].i]}</b> (${fx(F.res[d[d.length-1].i])} → ${fx(L.res[d[d.length-1].i])}).`:'')})}
+  if(F.k.rS!=null&&L.k.rS!=null&&F.k.rO!=null&&L.k.rO!=null){const cS=chg(F.k.rS,L.k.rS),cO=chg(F.k.rO,L.k.rO);
+    I.push({k:'p',h:`By season${SZ.label?' · '+SZ.label:''}`,t:`${hiLbl()}: RES <b class="${cS<=0?'good':'warn'}">${pc(cS)}</b> (${F.y} → ${L.y}). ${loLbl()}: <b class="${cO<=0?'good':'warn'}">${pc(cO)}</b>.`})}
+  I.push({k:'',h:'How to read this',t:`Each selected year has its own colour. “Gap” is RES minus ${on}; below zero means RES is better. Ranking and the entity-by-entity chart use the latest selected year (<b>${L.y}</b>).`});
+  document.getElementById('bIns').innerHTML=I.map(x=>`<li class="${x.k}"><small>${x.h}</small>${x.t}</li>`).join('');
+  /* Chart 1: RES per year (+ comparator dashed) */
+  const S=[];D.forEach(q=>{S.push({n:q.y,c:q.c,d:q.res});if(bmShow==='both')S.push({n:q.y+' · '+on,c:q.c,d:q.cmp,dash:true})});
+  document.getElementById('bt1').textContent=`${ys} · RES${bmShow==='both'?' vs '+on:''}`;
+  document.getElementById('blg1').innerHTML=D.map(q=>`<span><i style="background:${q.c}"></i>${q.y}</span>`).join('')+(bmShow==='both'?`<span><i class="dash" style="background:repeating-linear-gradient(90deg,#c3c7dc 0 4px,transparent 4px 7px)"></i>${on} (dashed)</span>`:'');
+  bMulti('b1',S,fx,view.bdsm,i=>`<b>${M[i]}</b>`+D.map(q=>`<br>${dot(q.c)} ${q.y}: RES ${fv(q.res[i])} · ${on} ${fv(q.cmp[i])}${q.res[i]!=null&&q.cmp[i]!=null?' ('+pc(chg(q.cmp[i],q.res[i]))+')':''}`).join(''));
+  /* Gap chart: one bar per year */
+  document.getElementById('bt2').textContent=`${ys} · RES − ${on}`;
+  document.getElementById('bSub2').textContent=`RES minus ${on}, one bar per selected year. Below zero means RES is lower (better); above zero means higher (worse).`;
+  bMulti('b2',D.map(q=>({n:q.y,c:q.c,d:q.gap})),sgn,'bar',i=>`<b>${M[i]}</b>`+D.map(q=>`<br>${dot(q.c)} ${q.y}: ${q.gap[i]==null?'—':sgn(q.gap[i])+' ('+pc(chg(q.cmp[i],q.res[i]))+')'}`).join(''));
+  /* Ranking and by-year chart use the latest selected year */
+  const c=bcmp(X,bmYear);
+  if(X.multi){bRank(X,c);document.getElementById('bt5r').textContent+=' · latest selected year'}
+  blegend('blg3',bseries(X,bser(X,bmYear,'cap'),false).map(q=>({n:q.n,c:q.c})));
+  bYearly(X);
+  /* Capacity: RES per year */
+  const hasCap=D.some(q=>cnt(q.cap)>0);document.getElementById('capPanel').hidden=!hasCap;
+  if(hasCap){document.getElementById('bt4').textContent=`RES MW · ${ys}`;
+    document.getElementById('blg4').innerHTML=D.map(q=>`<span><i style="background:${q.c}"></i>${q.y}</span>`).join('');
+    bMulti('b4',D.map(q=>({n:q.y,c:q.c,d:q.cap})),nf,view.bcap,i=>`<b>${M[i]}</b>`+D.map(q=>`<br>${dot(q.c)} ${q.y}: ${q.cap[i]==null?'—':nf(q.cap[i])+' MW'}`).join(''))}
+  /* Table: RES, comparator and gap for every selected year */
+  let h=`<thead><tr><th>Month</th>${D.map(q=>`<th colspan="3" style="color:${q.c};text-align:center">${q.y}</th>`).join('')}</tr><tr><th></th>${D.map(()=>`<th>RES</th><th>${on}</th><th>Gap</th>`).join('')}</tr></thead><tbody>`;
+  const cell=(r,o)=>{const g=r!=null&&o!=null?chg(o,r):null;return `<td class="sel">${fv(r)}</td><td class="sel">${fv(o)}</td><td class="${g==null?'':g<=0?'good':'warn'}">${g==null?'—':pc(g)}</td>`};
+  M.forEach((m,i)=>{h+=`<tr><td>${m}${SEASON.includes(i)?' <span style="color:#8b6fe0">●</span>':''}</td>${D.map(q=>cell(q.res[i],q.cmp[i])).join('')}</tr>`});
+  h+=`<tr class="tot"><td>Avg / month</td>${D.map(q=>cell(q.k.r,q.k.o)).join('')}</tr></tbody>`;
+  document.getElementById('bmt').innerHTML=h;
+  document.getElementById('bt6').textContent=`${ML()} · ${ys} · ● = ${SZ.hiName===SZ.hiRange?'season':SZ.hiName.toLowerCase()} month · averages use months both reported`;
+}
+
+document.getElementById('refresh').onclick=e=>{e.preventDefault();document.getElementById('syncT').textContent='syncing…';load()};
+document.querySelectorAll('.seg').forEach(g=>g.querySelectorAll('button').forEach(b=>b.onclick=()=>{
+  view[g.dataset.chart]=b.dataset.v;g.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));(showQca&&curBM?renderBM:render)()}));
+['lab','bmLab'].forEach(id=>document.getElementById(id).onclick=()=>{labels=!labels;['lab','bmLab'].forEach(x=>document.getElementById(x).classList.toggle('on',labels));(showQca&&curBM?renderBM:render)()});
+/* ⚙ data source dialog */
+const md=document.getElementById('srcModal'),inp=document.getElementById('srcIn'),msg=document.getElementById('srcMsg');
+const say=(t,bad)=>{msg.textContent=t;msg.style.color=bad?'var(--bad)':'var(--lime)'};
+function openSrc(){
+  document.getElementById('srcCur').textContent=API?'Your saved link\n'+API:'No link set yet';
+  document.getElementById('srcCur').style.whiteSpace='pre-wrap';
+  inp.value=lsGet();say('',false);md.hidden=false;inp.focus()}
+function closeSrc(){md.hidden=true}
+document.getElementById('srcBtn').onclick=e=>{e.preventDefault();openSrc()};
+document.getElementById('srcClose').onclick=closeSrc;
+md.addEventListener('click',e=>{if(e.target===md)closeSrc()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!md.hidden)closeSrc()});
+document.getElementById('srcSave').onclick=async()=>{
+  const v=inp.value.trim(),b=document.getElementById('srcSave');
+  if(/docs\.google\.com\/spreadsheets/i.test(v)){say('That is the Google Sheet link. Open the sheet → Extensions → Apps Script → Deploy → Manage deployments, and copy the Web app URL ending in /exec.',true);return}
+  if(!okLink(v)){say('Paste a full https:// link (the Apps Script web app URL ending in /exec).',true);return}
+  b.disabled=true;say('Testing the link…',false);msg.style.color='var(--text-2)';
+  try{const list=await fetchTabs(v);
+    if(!lsSet(v)){say('This browser blocked saving (private mode or site settings), so the link can’t be kept.',true);return}
+    say('Saved. Found '+list.length+' tab'+(list.length>1?'s':'')+': '+list.map(t=>t.name).join(', '),false);
+    API=null;sel=null;base=null;bmYear=null;bmSel=null;await load(list);setTimeout(closeSrc,900);
+  }catch(e){say('Couldn’t read data from that link ('+(e.message||e)+'). Check it opens without a sign-in and that the deployment access is “Anyone”.',true)}
+  finally{b.disabled=false}};
+document.getElementById('srcReset').onclick=async()=>{lsSet('');try{localStorage.removeItem(CK)}catch(e){}inp.value='';say('Link removed from this browser.',true);
+  API=null;SHEETS={};BMS={};FY={};cur=null;curBM=null;showQca=false;await load();setTimeout(closeSrc,700)};
+document.getElementById('noLinkBtn').onclick=openSrc;
+/* the front page may set or remove the link in another tab */
+window.addEventListener('storage',e=>{if(e.key===LS_KEY){API=null;SHEETS={};BMS={};cur=null;curBM=null;showQca=false;load()}});
+document.querySelectorAll('#bmShowSeg button').forEach(b=>b.onclick=()=>{bmShow=b.dataset.s;renderBM()});
+show();
+load();setInterval(load,300000);
+</script>
+</body>
+</html>
